@@ -36,7 +36,8 @@ const isMarkdown = computed(() => fileExtension.value == "md");
 
 async function updateFile() {
   if (props.value) {
-    fileValue.value = await props.value.text();
+    // pelo handle: o File da árvore fica ilegível depois que o arquivo é salvo
+    fileValue.value = await (await props.value.handle.getFile()).text();
     fileExtension.value = props.value.extensionFile;
   }
 }

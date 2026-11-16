@@ -172,8 +172,11 @@ async function executeUntrustedScripts() {
   await registerUntrustedModules(userUntrustedModules);
 }
 
+// grava no handle do arquivo da aba ativa (antes usava o "último aberto", que não acompanhava a troca de aba
+// e fazia o conteúdo de um arquivo ser salvo por cima de outro)
 async function saveFile() {
-  fsImpl.saveFile(of.getLastOpenedFile()!.handler, await getProsemirrorText());
+  const opened = of.getFile(fileKey.value);
+  if (opened) await fsImpl.saveFile(opened.handler, await getProsemirrorText());
 }
 
 async function reloadDirectoryStructure() {
@@ -220,15 +223,23 @@ async function saveTemporaryChangesInFile(fileHandle: FileSystemFileHandle, file
   of.setFile(fileRelativePath, fileHandle, contentToSave);
 }
 
+// o File da árvore é um snapshot da carga do workspace e o navegador o invalida quando o arquivo é gravado;
+// lê pelo handle para pegar o conteúdo atual
+async function readFresh(file: CustomFile) {
+  return await (await file.handle.getFile()).text();
+}
+
 async function openFile(fileInWorkspace: CustomFile) {
   if (isMobile.value) {
     showWorkspace.value = false;
   }
 
-  if (of.hasFile(fileInWorkspace.webkitRelativePath))
-    await saveTemporaryChangesInFile(of.getLastOpenedFile()!.handler, fileKey.value, await getProsemirrorText());
+  if (of.hasFile(fileInWorkspace.webkitRelativePath)) {
+    of.updateFile(fileKey.value, await getProsemirrorText());
+    of.setLastOpenedFile(fileInWorkspace.handle, await readFresh(fileInWorkspace));
+  }
   else
-    await saveTemporaryChangesInFile(fileInWorkspace.handle, fileInWorkspace.webkitRelativePath, await fileInWorkspace.text());
+    await saveTemporaryChangesInFile(fileInWorkspace.handle, fileInWorkspace.webkitRelativePath, await readFresh(fileInWorkspace));
 
   fileKey.value = fileInWorkspace.webkitRelativePath;
   fileValue.value = fileInWorkspace;
@@ -244,6 +255,9 @@ async function reopenFile(openedFileRelativePath: string) {
   of.updateFile(fileKey.value, viewTextContent);
 
   fileKey.value = openedFileRelativePath;
+
+  const opened = of.getFile(openedFileRelativePath);
+  if (opened) of.setLastOpenedFile(opened.handler, opened.value);
 
   let customFile = fsImpl.findFileHandler(store.$state.directory!, openedFileRelativePath);
 
