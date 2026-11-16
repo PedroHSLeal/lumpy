@@ -32,32 +32,35 @@ const emits = defineEmits<{
 </script>
 
 <style scoped lang="scss">
+// mesmo visual dos botões da barra do editor (TopMenu.vue + o `button` global do main.scss):
+// fundo cinza do botão padrão, sem borda, cantos de 4px, 32px de altura e 4px entre eles
 #file-tabs {
   position: sticky;
   top: 0;
   z-index: 1;
   display: flex;
-  gap: 1px;
+  gap: 4px;
+  padding: 4px 0;
   overflow-x: auto;
   overflow-y: hidden;
   background-color: white;
-  border-bottom: 2px solid var(--secondary);
 
   & > .tab {
     flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
-    gap: 3px;
+    gap: 4px;
     max-width: 220px;
-    padding: 1px 2px 1px 6px;
-    border-top: 2px solid transparent;
-    border-radius: 4px 4px 0 0;
-    background-color: var(--terciary);
-    color: #555;
+    height: 32px;
+    padding: 0 4px 0 8px;
+    border: 0;
+    border-radius: 4px;
+    background-color: #f0f0f0;
+    color: black;
+    font-size: 13.3333px;
     cursor: pointer;
     user-select: none;
     white-space: nowrap;
-    transition: background-color 100ms;
 
     & > .name {
       overflow: hidden;
@@ -66,28 +69,26 @@ const emits = defineEmits<{
 
     & > .close {
       display: inline-flex;
-      padding: 1px;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
       min-height: 0;
-      border-radius: 3px;
+      padding: 0;
+      border-radius: 4px;
       background: transparent;
       color: inherit;
       opacity: 0.5;
 
       &:hover {
         opacity: 1;
-        background-color: rgba(0, 0, 0, 0.12);
+        background-color: rgba(0, 0, 0, 0.1);
       }
     }
 
-    &:hover:not(.active) {
-      background-color: lightgreen;
-    }
-
-    // a aba ativa "se liga" ao editor: fundo branco, só a borda de cima
+    // os botões da barra não têm estado "selecionado"; a aba ativa ganha o azul da paleta e negrito
     &.active {
-      border-top-color: var(--secondary);
-      background-color: white;
-      color: black;
+      background-color: var(--terciary);
       font-weight: 600;
       cursor: default;
 
