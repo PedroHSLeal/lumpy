@@ -18,7 +18,7 @@ Na tela inicial, clique em **Workspace**. O navegador abre o seletor de pastas e
 
 ![Navegando entre arquivos](gifs/02-navegar-arquivos.gif)
 
-- **Arquivos abertos**: tudo o que você abre entra nessa lista, no topo da lateral. Ao trocar de arquivo, as edições ainda não salvas ficam guardadas e voltam quando você reabre o arquivo pela lista.
+- **Abas**: cada arquivo que você abre ganha uma aba no topo do editor; a aba em destaque é o arquivo atual. Ao trocar de aba, as edições ainda não salvas ficam guardadas na memória e voltam quando você clica de novo na aba.
 - **Arquivos `.md`** abrem no editor visual: você vê o texto já formatado.
 - **Outros arquivos** (`.json`, `.js`, ...) abrem num editor de código, o mesmo do VS Code.
 - O botão **☰** no canto superior esquerdo esconde e mostra a lateral.
