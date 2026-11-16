@@ -2,14 +2,14 @@
   <template v-if="isMarkdown">
     <ProsemirrorContainer>
       <template #tabs>
-        <FileTabs :files="openedFiles" :active="activeFile" @select="(f) => emits('selectOpenedFile', f)" />
+        <FileTabs :files="openedFiles" :active="activeFile" @select="(f) => emits('selectOpenedFile', f)" @close="(f) => emits('closeOpenedFile', f)" />
       </template>
       <ProsemirrorActionMenu :actions="defaultTopMenuActions" />
       <ProsemirrorEditor :value="fileValue" style="flex-grow: 1" />
     </ProsemirrorContainer>
   </template>
   <template v-else-if="fileValue && fileExtension">
-    <FileTabs :files="openedFiles" :active="activeFile" @select="(f) => emits('selectOpenedFile', f)" />
+    <FileTabs :files="openedFiles" :active="activeFile" @select="(f) => emits('selectOpenedFile', f)" @close="(f) => emits('closeOpenedFile', f)" />
     <MonacoEditor :value="fileValue" :extension="fileExtension" />
   </template>
 </template>
@@ -27,7 +27,10 @@ import { defaultTopMenuActions } from '@/models/top-menu';
 
 const props = defineProps<{ value?: CustomFile, openedFiles: string[], activeFile: string }>();
 
-const emits = defineEmits<{ (e: "selectOpenedFile", openedFile: string): void }>();
+const emits = defineEmits<{
+  (e: "selectOpenedFile", openedFile: string): void,
+  (e: "closeOpenedFile", openedFile: string): void,
+}>();
 
 const fileValue = shallowRef("");
 const fileExtension = shallowRef("");

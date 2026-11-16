@@ -39,7 +39,7 @@
       <Workspace v-if="showWorkspace" @onSelectDirectory="selectDirectory" @onSelectFile="openFile" @menuAction="triggerMenuAction" :workspaceData="store.$state.directory" :style="{ width: `${WORKSPACE_WIDTH_IN_PIXELS}px` }" style="flex-shrink: 0;" />
       <Welcome v-if="!anyApplication" @action="triggerWelcomeAction" style="flex-grow: 1" />
       <div v-if="anyApplication && fileValue" :style="{ width: editorWidth }" class="fancy-scroll" style="overflow: auto">
-        <Editor :value="fileValue" :openedFiles="openedFiles" :activeFile="fileKey" @selectOpenedFile="reopenFile" />
+        <Editor :value="fileValue" :openedFiles="openedFiles" :activeFile="fileKey" @selectOpenedFile="reopenFile" @closeOpenedFile="closeOpenedFile" />
       </div>
     </div>
 
@@ -262,6 +262,24 @@ async function reopenFile(openedFileRelativePath: string) {
   let customFile = fsImpl.findFileHandler(store.$state.directory!, openedFileRelativePath);
 
   fileValue.value = customFile;
+}
+
+// fecha a aba (descarta as edições não salvas dela); se era a ativa, passa para a vizinha ou esvazia o editor
+async function closeOpenedFile(openedFileRelativePath: string) {
+  const files = openedFiles.value;
+  const index = files.indexOf(openedFileRelativePath);
+
+  of.deleteFile(openedFileRelativePath);
+
+  if (openedFileRelativePath != fileKey.value) return;
+
+  const neighbour = files[index + 1] ?? files[index - 1];
+  if (neighbour) {
+    await reopenFile(neighbour);
+  } else {
+    fileKey.value = "";
+    fileValue.value = undefined;
+  }
 }
 
 async function triggerWelcomeAction(type: WelcomeAction) {
