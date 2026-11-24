@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run verify*)",
+      "Bash(npx vitest *)",
+      "Bash(npx vue-tsc *)",
+      "Bash(node --test *)",
+      "Bash(node scripts/idea-loop/run.mjs --prepare *)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git add *)",
+      "Bash(git commit *)"
+    ],
+    "deny": [
+      "Bash(git push*)",
+      "Bash(git merge*)",
+      "Bash(git reset --hard*)",
+      "Bash(git branch -D*)"
+    ]
+  }
+}

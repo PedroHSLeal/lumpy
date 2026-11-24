@@ -1,0 +1,3 @@
+src/App.vue: error TS2345: Argument of type '{ text: { (): Promise<string>; (): Promise<string>; }; webkitRelativePath: string; }[]' is not assignable to parameter of type '{ text: string; webkitRelativePath: string; }[]'.
+src/App.vue: error TS2554: Expected 1 arguments, but got 0.
+src/components/modals/ExtensionModal.vue: error TS2339: Property 'saveFile' does not exist on type '{ openDirectory: () => Promise<FileSystemDirectoryHandle | undefined>; buildDirectoryStructure: (originalHandler: FileSystemDirectoryHandle | null | undefined) => Promise<...>; }'.

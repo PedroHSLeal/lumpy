@@ -111,6 +111,15 @@ runFsaConformance({ name, createRoot, knownGaps });
 
 `.github/workflows/deploy-gh-pages.yml` builds and publishes to GitHub Pages on pushes to the **`gh-pages`** branch (not `main`), using `npm run build-only` — type errors do not block a deploy.
 
+## Idea loop (how features get built)
+
+The user writes ideas; Claude builds them. Read `ideas/README.md` for the full lifecycle.
+
+- `ideas/NNN-name.md`: one idea per file. The user owns the frontmatter `status`/`priority` and everything above `<!-- claude -->`. Claude writes Spec / Acceptance criteria / Log / Review below it. `ideas/GOALS.md` holds the standing rules for every idea.
+- `/idea <text>` captures an idea. `/build-idea [NNN]` builds one (skill in `.claude/skills/build-idea`). `npm run ideas` builds the whole queue unattended, each idea in its own worktree on branch `idea/NNN-name`, never pushed or merged.
+- **`npm run verify` is the definition of done**: vitest, *no new* `src/` type errors against `scripts/verify/tsc-baseline.txt` (the 3 existing ones and all of `playground/` are tolerated), and browser specs `e2e/*.e2e.mjs` (node:test + Playwright, OPFS-backed fake vault, see `e2e/lib.mjs`).
+- Worktree `node_modules` is a junction to the main one. Remove worktrees with `npm run ideas -- --clean NNN`, never `git worktree remove` directly.
+
 ## Things to know before changing code
 
 - **`docs/code-review.md` is an audit of known bugs and smells (dated 2026-08-25) with file:line references.** Read the relevant entry before "fixing" surprising behavior or writing a regression test — several high-severity items (in-memory `get*Handle` inverted `create` semantics, swapped args in `registerUntrustedModules`, unsaved-content loss on file switch, missing `history()` plugin, nested-delete targeting the root handle) are documented there and may still be open.

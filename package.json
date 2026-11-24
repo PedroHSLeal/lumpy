@@ -13,7 +13,10 @@
     "build-only": "vite build",
     "type-check": "vue-tsc --build",
     "perf:pm": "node scripts/pm-perf/run.mjs",
-    "postinstall": "patch-package"
+    "postinstall": "patch-package",
+    "verify": "node scripts/verify/run.mjs",
+    "test:e2e": "node --test --test-reporter=spec \"e2e/*.e2e.mjs\"",
+    "ideas": "node scripts/idea-loop/run.mjs"
   },
   "dependencies": {
     "@handlewithcare/remark-prosemirror": "^0.1.5",
