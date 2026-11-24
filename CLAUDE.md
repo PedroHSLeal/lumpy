@@ -113,12 +113,27 @@ runFsaConformance({ name, createRoot, knownGaps });
 
 ## Idea loop (how features get built)
 
-The user writes ideas; Claude builds them. Read `ideas/README.md` for the full lifecycle.
+The user writes ideas; Claude builds them with Matt Pocock's skills (plugin `mattpocock-skills`, user scope). Read `ideas/README.md` for the full lifecycle.
 
-- `ideas/NNN-name.md`: one idea per file. The user owns the frontmatter `status`/`priority` and everything above `<!-- claude -->`. Claude writes Spec / Acceptance criteria / Log / Review below it. `ideas/GOALS.md` holds the standing rules for every idea.
-- `/idea <text>` captures an idea. `/build-idea [NNN]` builds one (skill in `.claude/skills/build-idea`). `npm run ideas` builds the whole queue unattended, each idea in its own worktree on branch `idea/NNN-name`, never pushed or merged.
+- `ideas/NNN-name.md`: one idea per file. The user owns the frontmatter `status`/`priority` and everything above `<!-- claude -->`. Claude writes Spec / Log / Review below it. `ideas/GOALS.md` holds the standing rules for every idea.
+- Shape a draft with `/grill-with-docs`, write its spec with `/to-spec`, build with `/implement` (which uses `/tdd` and `/code-review`). `npm run ideas` runs `/implement` over the whole queue unattended, each idea in its own worktree on branch `idea/NNN-name`, never pushed or merged. **`ideas/LOOP.md` overrides those skills wherever they would wait for the user.**
+- The old project skills `/idea` and `/build-idea` are disabled (moved to `.claude/disabled-skills/`). Move them back into `.claude/skills/` to re-enable.
 - **`npm run verify` is the definition of done**: vitest, *no new* `src/` type errors against `scripts/verify/tsc-baseline.txt` (the 3 existing ones and all of `playground/` are tolerated), and browser specs `e2e/*.e2e.mjs` (node:test + Playwright, OPFS-backed fake vault, see `e2e/lib.mjs`).
 - Worktree `node_modules` is a junction to the main one. Remove worktrees with `npm run ideas -- --clean NNN`, never `git worktree remove` directly.
+
+## Agent skills
+
+### Issue tracker
+
+Issues are the markdown files in `ideas/` (state in frontmatter `status:`, spec inside the idea file, optional tickets in `ideas/NNN-slug.tickets/`). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five triage roles map to `status:` values (`draft`, `needs-input`, `idea`, `human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root, created lazily. See `docs/agents/domain.md`.
 
 ## Things to know before changing code
 

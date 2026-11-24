@@ -4,6 +4,9 @@
 // is never touched. The idea file itself stays in THIS checkout (ideas/), Claude
 // writes spec/log/status into it via absolute path.
 //
+// Each run is Matt Pocock's `/implement` (plugin mattpocock-skills) plus the rules
+// in ideas/LOOP.md; docs/agents/*.md tells his skills that ideas/ is the tracker.
+//
 //   npm run ideas                      loop until no idea is ready
 //   npm run ideas -- --once            build only the next one
 //   npm run ideas -- --only 004        build only idea 004
@@ -66,7 +69,7 @@ function prepare(idea) {
   if (!existsSync(dir)) {
     const exists = spawnSync("git", ["rev-parse", "--verify", branch], { cwd: ROOT }).status === 0;
     const from = exists ? branch : (opt("--base") ?? "HEAD");
-    for (const need of [".claude/skills/build-idea/SKILL.md", "scripts/verify/run.mjs", "e2e/lib.mjs"])
+    for (const need of ["ideas/LOOP.md", "docs/agents/issue-tracker.md", "scripts/verify/run.mjs", "e2e/lib.mjs"])
       if (spawnSync("git", ["cat-file", "-e", `${from}:${need}`], { cwd: ROOT }).status !== 0)
         throw new Error(`${need} is not committed on ${from}: commit the idea-loop files first.`);
     mkdirSync(WT, { recursive: true });
@@ -94,7 +97,10 @@ function build(idea) {
   const { dir, branch } = prepare(idea);
   setFields(idea, { status: "building", attempts: idea.attempts + 1 });
   console.log(`\n━━ ${idea.slug}  (attempt ${idea.attempts + 1}/${MAX_ATTEMPTS})  ${branch}`);
-  const prompt = `/build-idea ${idea.full}`;
+  const base = git("merge-base", branch, "HEAD");
+  const prompt = `/mattpocock-skills:implement ${idea.full}\n\n` +
+    `Unattended run: follow ${path.join(IDEAS, "LOOP.md")}. ` +
+    `Base commit for /code-review: ${base}. Attempt ${idea.attempts + 1} of ${MAX_ATTEMPTS}.`;
   const args = ["-p", prompt, "--add-dir", IDEAS, "--output-format", "text"];
   args.push(...(flag("--bypass") ? ["--dangerously-skip-permissions"] : ["--permission-mode", "acceptEdits"]));
   const r = spawnSync("claude", args, { cwd: dir, stdio: "inherit", shell: process.platform === "win32" });
