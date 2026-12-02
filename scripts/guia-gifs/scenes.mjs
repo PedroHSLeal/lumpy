@@ -4,7 +4,7 @@ const OUT = process.argv[2];
 const only = process.argv.slice(3);
 
 const EXT = {
-  ".stackeditto/index.js": `registerHtmlBlock({
+  ".lumpy/index.js": `registerHtmlBlock({
   htmlTag: "cartao-aviso",
   init: (element, content) => {
     element.textContent = "💡 " + (content || "").trim();
@@ -14,7 +14,7 @@ const EXT = {
   toHtml: () => { },
 });
 `,
-  "notas/extensao.md": "# Bloco de extensão\n\nO bloco abaixo é desenhado pela extensão da pasta .stackeditto:\n\n<cartao-aviso>\nEste cartão foi renderizado por uma extensão JavaScript do próprio vault.\n</cartao-aviso>\n\nO resto do arquivo continua sendo markdown normal.\n",
+  "notas/extensao.md": "# Bloco de extensão\n\nO bloco abaixo é desenhado pela extensão da pasta .lumpy:\n\n<cartao-aviso>\nEste cartão foi renderizado por uma extensão JavaScript do próprio vault.\n</cartao-aviso>\n\nO resto do arquivo continua sendo markdown normal.\n",
 };
 
 const scenes = {
@@ -88,12 +88,12 @@ const scenes = {
     await page.keyboard.press("End");
     await h.press("Enter");
     await h.type("Edição nova, ainda não salva.", 90);
-    await h.caption("Para gravar no disco: Arquivo → Salvar Arquivo");
-    await h.wait(500);
-    await h.click(h.btn("Arquivo"), { pause: 500 });
-    await h.click(h.btn("Salvar Arquivo"), { pause: 600 });
-    await h.caption("Pronto — o .md original na sua pasta foi atualizado");
-    await h.wait(1800);
+    await h.caption("Com alterações, a nota e a aba mostram «não salvo»");
+    await h.wait(1400);
+    await h.caption("Clique em «carimbar» (ou Arquivo → Salvar Arquivo) para gravar no disco");
+    await h.click(page.locator(".stamp-slot"), { pause: 600 });
+    await h.caption("Carimbado: o .md original na sua pasta foi atualizado");
+    await h.wait(2000);
     console.log("[04] conteúdo salvo:", JSON.stringify(await page.evaluate(async () => {
       const d = await (await navigator.storage.getDirectory()).getDirectoryHandle("meu-vault");
       return (await (await (await d.getDirectoryHandle("diario")).getFileHandle("2026-11-16.md")).getFile()).text();
@@ -151,9 +151,9 @@ const scenes = {
     await h.caption("Uma extensão do vault desenha blocos HTML personalizados dentro da nota");
     await h.click(h.tree("notas"));
     await h.click(h.tree("extensao.md"), { pause: 2200 });
-    await h.caption("Projeto → Extensoes abre a pasta .stackeditto com um editor de código");
+    await h.caption("Projeto → Extensões abre a pasta .lumpy com um editor de código");
     await h.click(h.btn("Projeto"), { pause: 500 });
-    await h.click(h.btn("Extensoes"), { pause: 900 });
+    await h.click(h.btn("Extensões"), { pause: 900 });
     await h.click(page.getByText("index.js", { exact: true }).last(), { pause: 2600 });
     await h.caption("Edite, clique em Salvar e o workspace recarrega com a extensão nova");
     await h.wait(1500);

@@ -1,72 +1,97 @@
-# Stackeditto
+<p align="center">
+  <img src="src/assets/Phantom.svg" alt="Lumpy, o fantasma" width="96">
+</p>
 
-### contexto
+<h1 align="center">Lumpy</h1>
 
-No ano 2023 eu conheci o programa "Obsidian" e me apaixonei principalmente por esses 2 pontos:
-- poder escrever documentos em formato markdown, oq dá uma liberdade do escritor de formatar com tipos de enfase(sublinhado,negrito, cabeçalhos, etc)
-- extensões feitos pela comunidade usando javascript.
+<p align="center">Notas em markdown numa pasta sua, editadas direto no navegador.</p>
 
-Porém no final desse mesmo ano, as normas de segurança da empresa foram alteradas e não pude mais utilizar esse software incrivel com todas as extensões que tinha instalado. Então no final do ano de 2023 e começo de 2024 comecei a buscar alternativas de software gratuitas que me dessem uma experiencia similar ao Obsidian oferecia, principalmente aos 2 pontos que foram citados anteriormente.
+<p align="center">
+  <a href="https://pedrohsleal.github.io/lumpy/">Abrir o app</a> ·
+  <a href="docs/guia/README.md">Guia completo</a> ·
+  <a href="docs/desenvolvimento.md">Rodar localmente</a> ·
+  <a href="docs/historia.md">História e roadmap</a>
+</p>
 
-Após utilizar alternativas bem promissoras me deparei com esse projeto open-source, feito em Vue que propoe uma abordagem similar do obsidian de manipulação de arquivos markdown chamado [stackedit](https://github.com/benweet/stackedit). Com o projeto desses, eu utilizei o ano de 2024 todo para focar e analisar a arquitetura do projeto até pq eu gostaria de melhorar meus conhecimentos de arquitetura em projetos frontend com componentes, e depois gostaria de refatorar algumas funcionalidades que o projeto possui para deixar do jeito que eu gostaria. Mas como nem tudo são flores, o projeto nao era atualizado desde julho de 2019, e o projeto continha alguns padroes de projeto que confesso pra mim eram desconhecidos, oq aumentava a minha dificuldade de entendimento do projeto, sem contar que, o projeto possuia algumas "gambiarras" que me faziam questionar sempre a minha capacidade como desenvolvedor. Após diversas tentativas durante o ano, e muitas tentativas de abordagens diferentes em cima do mesmo projeto, no meio do ano de 2024, consegui fazer o projeto funcionar migrando o todo o seu repositório para o vite usando vue 2 ainda para compilar e executar o projeto, mas após muitas gambiarras tinha decidido encerrar esse ciclo de "bater em ponta de faca" com um projeto existente e comecei em dezembro de 2024 este projeto.
+---
 
-Na versão v0.1, este projeto consiste em testar um pouco as capacidades de
-- monaco editor do vscode
-  - principalmente para a parte de estilizacao (syntax highlight) quanto pra parte de troca de arquivos na web
-- renderizacao do arquivo markdown pra html
-  - markdown-it
-  - marked
+O **Lumpy** é um editor de markdown inspirado no Obsidian que roda inteiro no navegador. Você escolhe uma pasta do seu computador e ela vira o seu **workspace**: o app lê e grava os arquivos dessa pasta diretamente, sem servidor, sem conta e sem upload. Cada workspace pode ter as suas próprias **extensões** em JavaScript.
 
-### ideias a serem implementadas na versao v0.1
+> **Navegador:** use Chrome, Edge ou outro baseado em Chromium. O app depende da [File System Access API](https://developer.mozilla.org/docs/Web/API/File_System_API), que Firefox e Safari não oferecem para pastas locais.
 
-- [x] fazer funcionar a troca de arquivos
-- [x] configuracao basica do monaco editor no browser
-- [x] ver a renderizacao do markdown em html com o arquivo selecionado no editor
-- [x] salvar o arquivo com o texto alterado no browser pro arquivo local
-- [x] atualizacao reativa do texto no markdown renderizado
-- [x] carregar uma fonte bonita (JetBrains Mono) tanto no editor quanto na interface
-- [x] sistema de plugins (seguindo na ordem, katex, mermaid)
-- [x] sistema de plugins de scripts js simples (pensar um pouco melhor nessa ideia)
-- [x] pensar em uma interface simples
+## Tour pelo app
 
-### ideias a serem implementadas na versao v0.2
+Cada passo abaixo tem um GIF curto e um link para a parte do guia com os detalhes.
 
-- [x] adicao de novos arquivos
-- [x] melhoria das interfaces
-- [ ] testes de componentes
-- [x] refatoracao da estrutura de extensões
-- [ ] add lib de tour do projeto (driver.js)
-- [x] teste com prosemirror
-- [x] teste para poder pegar o conteudo do editor transformado em markdown, para salvar no arquivo
-- - vou ter que instalar outra lib... kkkrying... :(
-- - - posso usar o turndown :) É bem facil extender as funcionalidades nessa lib
-- [x] fazer o teste de funcionalidade com cada tipo de escrita
-- - testando a versao mobile e desktop
-- - - copiando oq temos no whatsapp
-- - - [X] headings
-- - - [x] horizontal rules
-- - - [x] idk
-- - - [x] emphasis
-- - - - será que, dá pra fazer a decoracao de colocar os caracteres em volta do texto de enfase?
-- - - - por enquanto, aceito somente enfase que tem um par(um caracter em seguida do outro) de caracteres que condiz
-- - - [x] blockquotes
-- - - [x] lists
-- - - - tem que ver de como ajusta a ordem dos itens
-- - - - adicionar comando que adiciona mais um item na lista
-- - - [x] code
-- - - [x] tables
-- - - [x] links
-- - - [x] images
-- - - [x] plugins
-- - - [x] metadata
-- fazer o menu de topo com as acoes mais comuns do markdown
-- [ ] protocolo de failsafe
-- protocolo de segurança para somente os arquivos que vao ser utilizados pelo app
-- - salvar no opfs
-- - em formato zip
+### 1. Abra uma pasta
 
-### backlog de estudos
-- web workers para as extensoes mais simples
-- indexedDB para indexar os arquivos e fazer processamento dos arquivos
-- ver a performance de leitura de arquivos, a principio para extensoes para posteriormente ser usado por find/replace
-- libs interessantes pra adicionar pro projeto: browser-fs-access, dixie.js, pagefind
+Na tela inicial, clique em **Workspace** e escolha a pasta das suas notas. A árvore de arquivos aparece na lateral. As pastas `.git` e `.obsidian` são ignoradas, então dá para abrir um vault do Obsidian.
+
+![Abrindo um workspace](docs/guia/gifs/01-abrir-workspace.gif)
+
+[Detalhes →](docs/guia/01-abrir-workspace.md)
+
+### 2. Navegue entre arquivos
+
+Cada arquivo aberto vira uma aba na seção **Abertos**. Notas `.md` abrem no editor visual; os outros arquivos abrem no Monaco, o editor do VS Code.
+
+![Navegando entre arquivos](docs/guia/gifs/02-navegar-arquivos.gif)
+
+[Detalhes →](docs/guia/02-navegar.md)
+
+### 3. Escreva em markdown
+
+Os atalhos de markdown viram formatação enquanto você digita: `## ` vira título, `1. ` vira lista, `> ` vira citação. A barra do topo tem títulos H1 a H6 e listas.
+
+![Escrevendo com atalhos de markdown](docs/guia/gifs/03-escrever-markdown.gif)
+
+[Detalhes →](docs/guia/03-escrever.md)
+
+### 4. Salve com um carimbo
+
+Uma nota alterada mostra **não salvo**. Clique em **carimbar** (ou em *Arquivo → Salvar Arquivo*) e o `.md` original na sua pasta é atualizado.
+
+![Salvando uma nota](docs/guia/gifs/04-salvar.gif)
+
+[Detalhes →](docs/guia/04-salvar.md)
+
+### 5. Organize arquivos e pastas
+
+Crie pastas e arquivos pelo menu **Projeto**. Clique com o botão direito num item da árvore para renomear ou excluir.
+
+![Criando uma pasta e um arquivo](docs/guia/gifs/05-criar-arquivo-e-pasta.gif)
+
+![Menu de contexto: renomear e excluir](docs/guia/gifs/06-menu-de-contexto.gif)
+
+[Detalhes →](docs/guia/05-arquivos-e-pastas.md)
+
+### 6. Estenda com as suas extensões
+
+Scripts guardados na pasta `.lumpy/` do workspace registram **tags HTML personalizadas**, e o editor desenha essas tags dentro das notas. Elas são editadas no próprio app, em **Projeto → Extensões**.
+
+![Extensões: bloco personalizado e editor de extensões](docs/guia/gifs/07-extensoes.gif)
+
+[Detalhes →](docs/guia/06-extensoes.md)
+
+> ⚠️ Extensões rodam **sem isolamento**, com acesso total à página e à pasta aberta. Só abra workspaces com extensões em que você confia.
+
+## Rodar localmente
+
+Precisa de [Node.js](https://nodejs.org/) e de um navegador baseado em Chromium.
+
+```bash
+git clone https://github.com/PedroHSLeal/lumpy.git
+cd lumpy
+npm install
+npm run dev
+```
+
+Abra o endereço que o Vite mostrar (normalmente <http://localhost:5173/lumpy/>).
+
+Testes, build, playground, deploy e como o código é organizado estão em [docs/desenvolvimento.md](docs/desenvolvimento.md).
+
+## Mais
+
+- [Guia completo](docs/guia/README.md): todas as partes do tour, o que o editor entende de markdown e as limitações conhecidas.
+- [Desenvolvimento](docs/desenvolvimento.md): comandos, arquitetura, testes e como regravar os GIFs.
+- [História e roadmap](docs/historia.md): de onde o projeto veio e as listas de versões.
