@@ -1,15 +1,13 @@
 <template>
   <Modal @click.self="emits('onClose')">
-    <div id="first-steps" style="display: flex; flex-direction: column; height: 90%; width: min(900px, 94vw); background-color: white; border-radius: 10px; overflow: hidden">
-      <Topbar style="height: 32px; flex: 0 0 auto">
-        <span style="font-weight: 600">Primeiros Passos</span>
-        <div style="margin-left: auto">
-          <button @click="emits('onClose')" style="display: flex; align-items: center; justify-content: center; gap: 4px">
-            <Icon width="14" height="14" icon="material-symbols:close-rounded" /> Fechar
-          </button>
-        </div>
-      </Topbar>
-      <article class="fancy-scroll document" v-html="html" style="flex: 1 1 auto; overflow: auto; padding: 8px 28px 28px"></article>
+    <div id="first-steps" class="dialog document-dialog" role="dialog" aria-modal="true" aria-label="Primeiros Passos">
+      <div class="dialog-head">
+        <h2>Primeiros Passos</h2>
+        <button class="close" @click="emits('onClose')">
+          <Icon width="16" height="16" icon="material-symbols:close-rounded" /> Fechar
+        </button>
+      </div>
+      <article class="fancy-scroll document" v-html="html"></article>
     </div>
   </Modal>
 </template>
@@ -20,7 +18,6 @@ import { onBeforeUnmount, onMounted } from 'vue';
 import { Icon } from '@iconify/vue';
 
 import Modal from '../Modal.vue';
-import Topbar from '../Topbar.vue';
 
 import { useFirstSteps } from '@/services/first-steps';
 
@@ -37,52 +34,67 @@ onBeforeUnmount(() => document.removeEventListener("keydown", closeOnEscape));
 </script>
 
 <style scoped lang="scss">
-.document {
-  line-height: 1.55;
+.document-dialog {
+  width: min(900px, 94vw);
+  height: 90%;
+}
 
-  :deep(h1) { font-size: 30px; margin: 16px 0 8px; }
-  :deep(h2) { font-size: 21px; margin: 32px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--terciary); }
+// o guia é lido como a nota: mesma tipografia, numa coluna de leitura
+.document {
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 10px 32px 32px;
+  font-size: 16px;
+  line-height: 1.65;
+
+  // uma só medida (em px: ch mudaria com o tamanho de cada título) para texto, réguas e imagens
+  & > :deep(*) { max-width: 680px; }
+  :deep(h1) { margin: 18px 0 10px; font-size: 32px; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; }
+  :deep(h2) { margin: 34px 0 10px; padding-bottom: 6px; font-size: 22px; font-weight: 800; border-bottom: 1px solid var(--ink); }
+  :deep(h3) { margin: 24px 0 8px; font-size: 18px; font-weight: 700; }
+  :deep(a) { color: var(--stamp); text-underline-offset: 3px; }
 
   :deep(img) {
     display: block;
     max-width: 100%;
-    margin: 12px auto;
-    border-radius: 8px;
-    border: 1px solid lightgray;
+    margin: 14px auto;
+    border: 1px solid var(--ink);
   }
 
   :deep(blockquote) {
-    margin: 12px 0;
-    padding: 8px 14px;
-    border-left: 4px solid var(--primary);
-    background-color: var(--secondary);
-    border-radius: 4px;
+    margin: 14px 0;
+    padding: 8px 0 8px 20px;
+    border-top: 1px dotted var(--rule);
+    border-bottom: 1px dotted var(--rule);
+    font-style: italic;
+    color: var(--label);
 
     p { margin: 0; }
   }
 
   :deep(code) {
-    font-family: inherit;
-    background-color: #f2f2f2;
     padding: 1px 4px;
-    border-radius: 4px;
+    background: var(--annex);
+    font-family: var(--font-value);
+    font-size: 0.92em;
   }
 
   :deep(pre) {
-    background-color: #f6f6f6;
-    padding: 10px 12px;
-    border-radius: 6px;
+    padding: 12px 14px;
     overflow: auto;
+    background: var(--field);
+    border: 1px solid var(--rule);
 
     code { background: none; padding: 0; }
   }
 
   :deep(table) {
+    margin: 10px 0;
+    border: 1px solid var(--ink);
     border-collapse: collapse;
-    margin: 8px 0;
 
-    th, td { border: 1px solid lightgray; padding: 4px 10px; text-align: left; }
-    th { background-color: var(--secondary); }
+    th, td { padding: 5px 10px; border: 1px solid var(--rule); text-align: left; }
+    th { background: var(--annex); font: 700 12px var(--font-label); letter-spacing: 0.12em; text-transform: uppercase; color: var(--label); }
   }
 }
 </style>

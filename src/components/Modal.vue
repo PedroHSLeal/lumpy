@@ -5,14 +5,15 @@
 </template>
 
 <style scoped>
+/* o papel escurecido atrás de qualquer diálogo */
 #modal {
   z-index: 999;
-  position: absolute;
-  height: 100vh;
-  width: 100vw;
-  background-color: rgba(0, 0, 0, 0.3);
+  position: fixed;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 16px;
+  background-color: var(--scrim);
 }
 </style>

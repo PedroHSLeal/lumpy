@@ -1,0 +1,24 @@
+{
+  "hook": {
+    "enabled": true,
+    "limits": {
+      "maxFindings": 5,
+      "maxChars": 8000
+    }
+  },
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/components/OpenedFiles.vue"
+        ],
+        "createdAt": "2026-11-24T03:18:06.037Z",
+        "reason": "User confirmed: chose Penpot option A (A1/A2), whose active row uses the 3px black bar as the non-colour cue; --terciary on --secondary is only ~1.15:1"
+      }
+    ]
+  }
+}

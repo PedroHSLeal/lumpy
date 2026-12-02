@@ -1,18 +1,25 @@
 <template>
   <Modal>
-    <div style="background-color: white; display: flex; flex-direction: column; gap: 12px; width: 900px; border-radius: 10px; padding: 12px">
-      <h2 v-if="isFileOperation" style="margin: 0; flex: 1 0 auto">Renomear Arquivo:</h2>
-      <h2 v-else-if="isDirectoryOperation" style="margin: 0; flex: 1 0 auto">Renomear Pasta:</h2>
-      <div id="entry-text" style="display: flex; gap: 8px; height: 24px;">
-        <span v-if="isFileOperation" style="flex: 1 0 auto">Novo Arquivo:</span>
-        <span v-else-if="isDirectoryOperation" style="flex: 1 0 auto">Nova Pasta:</span>
-        <input v-model="input" :placeholder="isFileOperation ? 'example.txt' : 'example-folder'" style="width: 100%" type="text" name="entry" id="entry">
+    <div class="dialog" role="dialog" aria-modal="true" :aria-label="isFileOperation ? 'Renomear arquivo' : 'Renomear pasta'">
+      <div class="dialog-head">
+        <h2 v-if="isFileOperation">Renomear Arquivo:</h2>
+        <h2 v-else-if="isDirectoryOperation">Renomear Pasta:</h2>
       </div>
-      <div id="operations" style="height: 22px; display: flex; gap: 6px; align-items: center; justify-content: space-between">
-        <div id="buttons" style="display: flex; gap: 6px; flex: 1 0 auto; justify-content: flex-end;">
-          <button @click="emits('onCancel')" style="background-color: lightslategray">Cancelar</button>
-          <button :disabled="isInputValid" @click="onSave" style="background-color: lightgreen">Salvar</button>
+      <div class="dialog-body">
+        <div class="dialog-field">
+          <span class="label">Nome atual</span>
+          <span class="value">{{ resourceName }}</span>
         </div>
+        <div id="entry-text" class="dialog-field">
+          <label v-if="isFileOperation" class="label" for="entry">Novo Arquivo:</label>
+          <label v-else-if="isDirectoryOperation" class="label" for="entry">Nova Pasta:</label>
+          <input v-model="input" :placeholder="isFileOperation ? 'example.txt' : 'example-folder'" type="text" name="entry" id="entry">
+        </div>
+        <p v-if="input && isInputValid" class="dialog-hint error">Nome inválido: use só letras sem acento, números, espaço e <span class="value">. _ - ~ ( ) [ ] { } ; , !</span></p>
+      </div>
+      <div id="operations" class="dialog-actions">
+        <button @click="emits('onCancel')">Cancelar</button>
+        <button class="primary" :disabled="isInputValid" @click="onSave">Salvar</button>
       </div>
     </div>
   </Modal>

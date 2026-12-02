@@ -1,18 +1,23 @@
 <template>
   <Modal>
-    <div style="display: grid; grid-template-columns: 20% 1fr; grid-template-rows: 32px 1fr; height: 90%; width: 90%; background-color: white">
-      <Topbar style="height: 32px">
-        <button @click="emits('onNewResource', ModalOperation.DIRECTORY)">Nova Pasta</button>
-        <button @click="emits('onNewResource', ModalOperation.FILE)">Novo Arquivo</button>
-        <button v-if="changedFileValue" @click="saveChangedValue">Salvar</button>
-        <div style="margin-left: auto">
-          <button @click="emits('onClose')" style="display: flex; align-items: center; justify-content: center; gap: 4px">
-            <Icon width="14" height="14" icon="material-symbols:close-rounded" /> Fechar
+    <div class="dialog extension-dialog" role="dialog" aria-modal="true" aria-label="Extensões">
+      <div class="dialog-head">
+        <h2>Extensões</h2>
+        <span class="value folder">.stackeditto/</span>
+        <div class="head-actions">
+          <button @click="emits('onNewResource', ModalOperation.DIRECTORY)">Nova Pasta</button>
+          <button @click="emits('onNewResource', ModalOperation.FILE)">Novo Arquivo</button>
+          <button v-if="changedFileValue" class="primary" @click="saveChangedValue">Salvar</button>
+          <button class="quiet" @click="emits('onClose')">
+            <Icon width="16" height="16" icon="material-symbols:close-rounded" /> Fechar
           </button>
         </div>
-      </Topbar>
-      <TreeView @onSelectFile="selectFile" :directory="extensionFolder" style="margin: 4px" />
-      <MonacoEditor v-if="fileValue" :value="fileValue" extension="js" @change="(changedValue) => changedFileValue = changedValue" @save="saveChangedValue" />
+      </div>
+      <div class="extension-body">
+        <TreeView @onSelectFile="selectFile" :directory="extensionFolder" class="extension-tree fancy-scroll" />
+        <MonacoEditor v-if="fileValue" :value="fileValue" extension="js" fontFamily="'JetBrains Mono', ui-monospace, monospace" @change="(changedValue) => changedFileValue = changedValue" @save="saveChangedValue" />
+        <p v-else class="empty value">Escolha um arquivo à esquerda para editar.</p>
+      </div>
     </div>
   </Modal>
 </template>
@@ -25,7 +30,6 @@ import { Icon } from '@iconify/vue';
 import Modal from '../Modal.vue';
 import TreeView from '../TreeView/TreeView.vue';
 import MonacoEditor from '../editors/monaco/Editor.vue';
-import Topbar from '../Topbar.vue';
 
 import { ModalOperation, type CustomDirectory, type CustomFile } from '@/models/file-system';
 import { useFileSystem } from '@/services/file-system';
@@ -53,8 +57,40 @@ async function saveChangedValue() {
 
 </script>
 
-<style scoped>
-#topbar {
-  grid-column: 1 / 3;
+<style scoped lang="scss">
+.extension-dialog {
+  width: 90%;
+  height: 90%;
+  max-height: none;
+}
+
+.folder {
+  color: var(--label);
+}
+
+.head-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.extension-body {
+  display: grid;
+  grid-template-columns: minmax(200px, 22%) 1fr;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.extension-tree {
+  padding: 8px 10px;
+  overflow: auto;
+  border-right: 1px solid var(--ink);
+}
+
+.empty {
+  margin: 0;
+  align-self: center;
+  justify-self: center;
+  color: var(--label);
 }
 </style>

@@ -37,9 +37,9 @@ const scenes = {
     await h.click(h.tree("ideias.md"), { pause: 700 });
     await h.click(h.tree("reuniao.md"), { pause: 700 });
     await h.click(h.tree("README.md"), { pause: 700 });
-    await h.caption("Cada arquivo aberto vira uma aba no topo do editor (feche pelo ×)");
+    await h.caption("Cada arquivo aberto vira uma aba em Abertos, na lateral (feche pelo ×)");
     await h.wait(1200);
-    await h.click(page.locator("#file-tabs [role=tab]", { hasText: "ideias.md" }), { pause: 1000 });
+    await h.click(page.locator("#opened-files [role=tab]", { hasText: "ideias.md" }), { pause: 1000 });
     await h.caption("Arquivos que não são .md abrem no Monaco (o editor do VS Code)");
     await h.click(h.tree("config.json"), { pause: 1600 });
     await h.caption("O botão ☰ esconde/mostra a lateral");

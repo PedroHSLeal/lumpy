@@ -5,13 +5,12 @@
 </template>
 
 <style scoped>
+/* cabeçalho de formulário: faixa branca com régua dupla embaixo; os filhos são as "células" */
 #topbar {
-  background-color: var(--primary);
-  height: 100%;
   display: flex;
-  align-items: center;
-  padding-left: 8px;
-  padding-right: 8px;
-  gap: 10px;
+  align-items: stretch;
+  height: 100%;
+  background: var(--field);
+  border-bottom: 3px double var(--ink);
 }
 </style>

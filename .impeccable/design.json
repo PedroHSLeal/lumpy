@@ -1,0 +1,471 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T23:24:06.364Z",
+  "title": "Design System: Stackeditto",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Form Paper",
+        "canonical": "oklch(95.5% 0.014 124.6)",
+        "tonalRamp": [
+          "#0b0c09",
+          "#232520",
+          "#3e413a",
+          "#5c5f57",
+          "#7e8279",
+          "#a3a69e",
+          "#c9ccc5",
+          "#eeefeb"
+        ]
+      },
+      "field": {
+        "role": "neutral",
+        "displayName": "Field White",
+        "canonical": "oklch(100.0% 0.000 0)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#808080",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "annex": {
+        "role": "neutral",
+        "displayName": "Annex Tint",
+        "canonical": "oklch(92.7% 0.015 132.5)",
+        "tonalRamp": [
+          "#0a0c09",
+          "#222520",
+          "#3d413a",
+          "#5a5f57",
+          "#7d8279",
+          "#a1a69e",
+          "#c8ccc5",
+          "#edefec"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Navy Ink",
+        "canonical": "oklch(26.0% 0.031 262.7)",
+        "tonalRamp": [
+          "#090b10",
+          "#1f242e",
+          "#38404e",
+          "#555e6f",
+          "#778193",
+          "#9ca5b6",
+          "#c3cbd8",
+          "#eaeff6"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Sage Rule",
+        "canonical": "oklch(66.0% 0.042 153.1)",
+        "tonalRamp": [
+          "#070d08",
+          "#19281e",
+          "#314637",
+          "#4c6553",
+          "#6e8875",
+          "#94ac9a",
+          "#bdd0c2",
+          "#e7f2ea"
+        ]
+      },
+      "label": {
+        "role": "neutral",
+        "displayName": "Printed Label",
+        "canonical": "oklch(50.0% 0.045 154.8)",
+        "tonalRamp": [
+          "#060d08",
+          "#18281e",
+          "#2f4637",
+          "#4a6553",
+          "#6c8875",
+          "#92ac9a",
+          "#bcd1c2",
+          "#e7f2ea"
+        ]
+      },
+      "stamp": {
+        "role": "primary",
+        "displayName": "Stamp Violet",
+        "canonical": "oklch(45.6% 0.158 291.4)",
+        "tonalRamp": [
+          "#0c0521",
+          "#271451",
+          "#432b81",
+          "#6147ac",
+          "#836bd5",
+          "#a693f5",
+          "#cac1fe",
+          "#eeecfe"
+        ]
+      },
+      "stamp-wash": {
+        "role": "primary",
+        "displayName": "Stamp Wash",
+        "canonical": "oklch(93.4% 0.022 302.9)",
+        "tonalRamp": [
+          "#0c0a0e",
+          "#25222a",
+          "#423d48",
+          "#605b68",
+          "#837d8b",
+          "#a7a2af",
+          "#ccc8d3",
+          "#efedf3"
+        ]
+      },
+      "red": {
+        "role": "secondary",
+        "displayName": "Stamp Red",
+        "canonical": "oklch(53.8% 0.200 23.6)",
+        "tonalRamp": [
+          "#1e0002",
+          "#4b0008",
+          "#7c0214",
+          "#b10421",
+          "#de3c42",
+          "#fe726f",
+          "#feb5b0",
+          "#fee9e7"
+        ]
+      },
+      "red-wash": {
+        "role": "secondary",
+        "displayName": "Red Wash",
+        "canonical": "oklch(92.9% 0.025 11.6)",
+        "tonalRamp": [
+          "#0f0a0a",
+          "#2c2122",
+          "#4b3b3d",
+          "#6b585a",
+          "#8f7a7c",
+          "#b29fa1",
+          "#d5c6c8",
+          "#f4eced"
+        ]
+      },
+      "scrim": {
+        "role": "neutral",
+        "displayName": "Ink Scrim",
+        "canonical": "rgba(28, 36, 51, 0.45)",
+        "tonalRamp": [
+          "#090b10",
+          "#1f242e",
+          "#38404e",
+          "#555e6f",
+          "#778193",
+          "#9ca5b6",
+          "#c3cbd8",
+          "#eaeff6"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The Lumpy name on the Welcome sheet only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "A note's first-level heading (the note title)."
+      },
+      "headline-sm": {
+        "displayName": "Headline Small",
+        "purpose": "A note's second-level heading."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "A note's third-level heading; levels 4-6 drop to 17px bold."
+      },
+      "dialog-title": {
+        "displayName": "Dialog Title",
+        "purpose": "Every dialog head, usually ending in a colon, as on a form."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Note prose, paragraphs capped at 70ch."
+      },
+      "body-ui": {
+        "displayName": "Body UI",
+        "purpose": "Chrome default: row names, menu text, Welcome copy."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Text on form buttons."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Printed form labels, uppercase, in the label color."
+      },
+      "label-table": {
+        "displayName": "Label (table)",
+        "purpose": "Table header cells in notes and the guide, uppercase."
+      },
+      "label-annex": {
+        "displayName": "Label (annex)",
+        "purpose": "The 'Anexo NN · tag' strip over extension blocks, uppercase."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "STACKEDITTO in the top bar's brand cell, uppercase."
+      },
+      "stamp": {
+        "displayName": "Stamp",
+        "purpose": "The SALVO stamp word, uppercase; void stamps use 18-20px."
+      },
+      "value": {
+        "displayName": "Value",
+        "purpose": "Filled-in values: paths, counts, dates, input text."
+      },
+      "value-sm": {
+        "displayName": "Value Small",
+        "purpose": "Row metadata: sizes, dates, counts, sequence numbers."
+      },
+      "stamp-date": {
+        "displayName": "Stamp Date",
+        "purpose": "Date and time under SALVO."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Code blocks and the code editor."
+      },
+      "code-extension": {
+        "displayName": "Extension Code",
+        "purpose": "JetBrains Mono in the code editor of the Extensões dialog only, where extension scripts are written."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "stamp-press",
+        "value": "200ms cubic-bezier(0.2, 0.9, 0.3, 1); from { opacity: 0; transform: rotate(-7deg) scale(1.25) }",
+        "purpose": "The one expressive motion: the SALVO stamp landing, only on the save that just happened."
+      },
+      {
+        "name": "wash",
+        "value": "100-120ms ease-out (background-color, color)",
+        "purpose": "Hover and state washes on buttons, rows and menu items."
+      },
+      {
+        "name": "menu-drop",
+        "value": "140ms ease-out; from { opacity: 0; transform: translateY(-4px) }",
+        "purpose": "Dropdown menus opening under their button."
+      },
+      {
+        "name": "menu-fade",
+        "value": "120ms ease-out (opacity)",
+        "purpose": "The context menu appearing at the pointer."
+      },
+      {
+        "name": "caret-turn",
+        "value": "150ms ease-out (transform: rotate(-90deg))",
+        "purpose": "The ABERTOS collapse caret."
+      },
+      {
+        "name": "note-swap",
+        "value": "enter 220ms ease-out from translateY(6px) + opacity 0; leave 120ms opacity",
+        "purpose": "The rotating observation line on the Welcome sheet."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "@media (prefers-reduced-motion: reduce) { transition-duration: 0ms; animation-duration: 0ms }",
+        "purpose": "All motion off, including the stamp press."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow",
+        "value": "760px",
+        "note": "max-width: Workspace and Extensões cells leave the top bar; note header drops Modificado."
+      },
+      {
+        "name": "mobile",
+        "value": "560px",
+        "note": "max-width: full-width rail hides the editor while open; wordmark hidden; form fields stack; extensions unavailable."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Form Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Default action: white box, 1px ink rule, square; hover washes violet.",
+      "html": "<div class=\"ds-row\"><button class=\"ds-btn\">Cancelar</button><button class=\"ds-btn\">Projeto <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M11.475 14.475L7.85 10.85q-.075-.075-.112-.162T7.7 10.5q0-.2.138-.35T8.2 10h7.6q.225 0 .363.15t.137.35q0 .05-.15.35l-3.625 3.625q-.125.125-.25.175T12 14.7t-.275-.05t-.25-.175\"/></svg></button><button class=\"ds-btn\" disabled>Salvar</button></div>",
+      "css": ".ds-row { display: flex; gap: 8px; } .ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 30px; padding: 4px 12px; border: 1px solid var(--ink, #1c2433); border-radius: 0; background: var(--field, #ffffff); color: var(--ink, #1c2433); font: 600 13px/1.2 var(--font-body, 'Public Sans', system-ui, sans-serif); cursor: pointer; transition: background-color 120ms ease-out, color 120ms ease-out; } .ds-btn:hover:not(:disabled) { background: var(--stamp-wash, #ece6f6); } .ds-btn:focus-visible { outline: 2px solid var(--stamp, #5b3fa6); outline-offset: 2px; } .ds-btn:disabled { border-color: var(--rule, #7f9a86); color: var(--rule, #7f9a86); cursor: not-allowed; }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one main action of a sheet: filled with navy ink, violet on hover; disabled it returns to an empty annex-tint box.",
+      "html": "<div class=\"ds-row\"><button class=\"ds-btn-primary\">Salvar e fechar</button><button class=\"ds-btn-primary\" disabled>Salvar</button></div>",
+      "css": ".ds-row { display: flex; gap: 8px; } .ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 30px; padding: 4px 12px; border: 1px solid var(--ink, #1c2433); border-radius: 0; background: var(--field, #ffffff); color: var(--ink, #1c2433); font: 600 13px/1.2 var(--font-body, 'Public Sans', system-ui, sans-serif); cursor: pointer; transition: background-color 120ms ease-out, color 120ms ease-out; background: var(--ink, #1c2433); color: var(--field, #ffffff); } .ds-btn-primary:hover:not(:disabled) { background: var(--stamp, #5b3fa6); } .ds-btn-primary:focus-visible { outline: 2px solid var(--stamp, #5b3fa6); outline-offset: 2px; } .ds-btn-primary:disabled { border-color: var(--rule, #7f9a86); background: var(--annex, #e3e9df); color: var(--label, #4f6b58); cursor: not-allowed; }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Delete and discard only: red rule and red text on white, red wash on hover.",
+      "html": "<button class=\"ds-btn-danger\">Excluir</button>",
+      "css": ".ds-btn-danger { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 30px; padding: 4px 12px; border: 1px solid var(--ink, #1c2433); border-radius: 0; background: var(--field, #ffffff); color: var(--ink, #1c2433); font: 600 13px/1.2 var(--font-body, 'Public Sans', system-ui, sans-serif); cursor: pointer; transition: background-color 120ms ease-out, color 120ms ease-out; border-color: var(--red, #c8202f); color: var(--red, #c8202f); } .ds-btn-danger:hover { background: var(--red-wash, #f8e1e3); } .ds-btn-danger:focus-visible { outline: 2px solid var(--stamp, #5b3fa6); outline-offset: 2px; }"
+    },
+    {
+      "name": "Form Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Printed label in a 140px column beside a Courier input with a sage rule; focus turns the rule violet.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-label\" for=\"ds-entry\">Novo Arquivo:</label><input class=\"ds-input\" id=\"ds-entry\" type=\"text\" placeholder=\"example.txt\"></div><div class=\"ds-field\"><span class=\"ds-label\">Pasta de destino</span><span class=\"ds-value\">notas/</span></div>",
+      "css": ".ds-field { display: grid; grid-template-columns: 140px minmax(0, 1fr); align-items: center; gap: 12px; margin-bottom: 14px; } .ds-label { font: 700 11px/1.2 var(--font-label, 'Barlow Condensed', 'Arial Narrow', sans-serif); letter-spacing: 0.14em; text-transform: uppercase; color: var(--label, #4f6b58); } .ds-value { font: 400 14px var(--font-value, 'Courier Prime', ui-monospace, monospace); font-variant-numeric: tabular-nums; } .ds-value { color: var(--ink, #1c2433); } .ds-input { min-height: 30px; padding: 4px 8px; border: 1px solid var(--rule, #7f9a86); border-radius: 0; background: var(--field, #ffffff); color: var(--ink, #1c2433); font: 400 14px var(--font-value, 'Courier Prime', ui-monospace, monospace); width: 100%; box-sizing: border-box; } .ds-input::placeholder { color: var(--label, #4f6b58); } .ds-input:focus-visible { outline: 2px solid var(--stamp, #5b3fa6); outline-offset: -1px; border-color: var(--stamp, #5b3fa6); }"
+    },
+    {
+      "name": "Form Header Top Bar",
+      "kind": "nav",
+      "refersTo": "topbar",
+      "description": "52px white strip of labelled cells over a 3px double ink rule: brand cell with Lumpy, field cells, menu buttons.",
+      "html": "<header class=\"ds-topbar\"><div class=\"ds-cell ds-brand\"><svg class=\"ds-lumpy\" aria-hidden=\"true\" width=\"314\" height=\"274\" viewBox=\"0 0 314 274\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><g id=\"Phantom\"><path id=\"Vector 1\" d=\"M131.037 224.19C131.037 224.19 98.537 290.31 64.537 267C30.537 243.69 79.037 134.69 79.037 134.69C79.037 134.69 49.0374 113.5 29.5373 100.69C10.0372 87.8804 -3.96273 76.5 4.53728 63.5C13.0373 50.5 47.5373 68.5 47.5373 68.5L86.0373 88C91.5373 15.3098 129 1.5001 158.5 1.50007C227.5 1.5 238.537 84.4999 238.537 84.4999L277 68.5C277 68.5 305 54 311 72C317 90 293.5 105 293.5 105C293.5 105 279.204 114.357 253.537 128.19L278.037 200C304.537 292.5 213.537 280.19 213.537 224.19C213.537 224.19 208.537 272 168.537 272C128.537 272 131.037 224.19 131.037 224.19Z\" stroke=\"black\" stroke-width=\"3\"/><ellipse id=\"Ellipse 1\" cx=\"139.5\" cy=\"47\" rx=\"2.5\" ry=\"3\" fill=\"black\"/><ellipse id=\"Ellipse 2\" cx=\"183.5\" cy=\"47\" rx=\"2.5\" ry=\"3\" fill=\"black\"/><path id=\"Ellipse 3\" d=\"M138.228 72.7107C140.916 72.8038 144.021 73.1912 147.76 73.5603C151.486 73.9283 155.805 74.2742 160.867 74.2742C165.922 74.2742 170.673 74.0233 174.986 73.7732C179.306 73.5228 183.174 73.2742 186.489 73.2742C189.812 73.2742 192.522 73.5251 194.542 74.2449C196.536 74.9554 197.823 76.1068 198.391 77.9226C198.987 79.8311 199.044 81.907 198.318 83.95C197.593 85.9925 196.073 88.0385 193.456 89.864C188.206 93.5265 178.58 96.2742 162.367 96.2742C146.142 96.2742 135.506 93.8983 129.752 90.409C126.882 88.6688 125.277 86.6833 124.742 84.6248C124.21 82.5749 124.713 80.3474 126.28 78.0564C127.861 75.7459 129.529 74.3808 131.433 73.6043C133.348 72.823 135.548 72.6179 138.228 72.7107Z\" fill=\"black\" stroke=\"black\"/><path id=\"Vector 2\" d=\"M127.868 88.1244C137.368 84.8718 161.068 81.6958 175.868 95.0121C146.268 99.1448 131.701 92.1422 127.868 88.1244Z\" fill=\"#FF0000\" stroke=\"black\"/></g></svg><span class=\"ds-wordmark\">Stackeditto</span></div><div class=\"ds-cell ds-fieldcell\"><span class=\"ds-label\">Workspace</span><span class=\"ds-value\">notas/</span></div><div class=\"ds-cell ds-fieldcell\"><span class=\"ds-label\">Extensões</span><span class=\"ds-value\">01 carregada</span></div><div class=\"ds-cell ds-menus\"><button class=\"ds-btn\">Projeto <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M11.475 14.475L7.85 10.85q-.075-.075-.112-.162T7.7 10.5q0-.2.138-.35T8.2 10h7.6q.225 0 .363.15t.137.35q0 .05-.15.35l-3.625 3.625q-.125.125-.25.175T12 14.7t-.275-.05t-.25-.175\"/></svg></button><button class=\"ds-btn\">Arquivo <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M11.475 14.475L7.85 10.85q-.075-.075-.112-.162T7.7 10.5q0-.2.138-.35T8.2 10h7.6q.225 0 .363.15t.137.35q0 .05-.15.35l-3.625 3.625q-.125.125-.25.175T12 14.7t-.275-.05t-.25-.175\"/></svg></button></div></header>",
+      "css": ".ds-topbar { display: flex; align-items: stretch; height: 52px; background: var(--field, #ffffff); color: var(--ink, #1c2433); border-bottom: 3px double var(--ink, #1c2433); } .ds-cell { display: flex; align-items: center; padding: 0 14px; border-right: 1px solid var(--rule, #7f9a86); } .ds-brand { gap: 10px; padding-left: 8px; border-right-color: var(--ink, #1c2433); } .ds-lumpy { height: 26px; width: auto; } .ds-wordmark { font: 700 22px/1 var(--font-label, 'Barlow Condensed', 'Arial Narrow', sans-serif); letter-spacing: 0.06em; text-transform: uppercase; } .ds-fieldcell { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-width: 150px; } .ds-menus { gap: 8px; border-right: 0; } .ds-label { font: 700 11px/1.2 var(--font-label, 'Barlow Condensed', 'Arial Narrow', sans-serif); letter-spacing: 0.14em; text-transform: uppercase; color: var(--label, #4f6b58); } .ds-value { font: 400 14px var(--font-value, 'Courier Prime', ui-monospace, monospace); font-variant-numeric: tabular-nums; } .ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 30px; padding: 4px 12px; border: 1px solid var(--ink, #1c2433); border-radius: 0; background: var(--field, #ffffff); color: var(--ink, #1c2433); font: 600 13px/1.2 var(--font-body, 'Public Sans', system-ui, sans-serif); cursor: pointer; transition: background-color 120ms ease-out, color 120ms ease-out; } .ds-btn:hover { background: var(--stamp-wash, #ece6f6); } .ds-btn:focus-visible { outline: 2px solid var(--stamp, #5b3fa6); outline-offset: 2px; }"
+    },
+    {
+      "name": "Rail Rows (open notes)",
+      "kind": "nav",
+      "refersTo": "rail-row",
+      "description": "Numbered 28px rows with dotted sage rules; the active note is violet, 700, outlined on the row; dashed outline and 'não salvo' when unsaved.",
+      "html": "<section class=\"ds-rail\"><div class=\"ds-head\"><span class=\"ds-label\">Abertos</span><span class=\"ds-count\">03</span></div><div class=\"ds-tab\"><span class=\"ds-num\">01</span><span class=\"ds-name\">ideias.md</span><span class=\"ds-meta\">52 B</span></div><div class=\"ds-tab ds-active\"><span class=\"ds-num\">02</span><span class=\"ds-name\">planejamento.md</span><span class=\"ds-meta\">902 B</span><button class=\"ds-close\" aria-label=\"Fechar aba\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M12 13.4l-4.9 4.9q-.275.275-.7.275t-.7-.275t-.275-.7t.275-.7l4.9-4.9l-4.9-4.9q-.275-.275-.275-.7t.275-.7t.7-.275t.7.275l4.9 4.9l4.9-4.9q.275-.275.7-.275t.7.275t.275.7t-.275.7L13.4 12l4.9 4.9q.275.275.275.7t-.275.7t-.7.275t-.7-.275z\"/></svg></button></div><div class=\"ds-tab ds-active ds-unsaved\"><span class=\"ds-num\">03</span><span class=\"ds-name\">reuniao-infra.md</span><span class=\"ds-meta\">não salvo</span><button class=\"ds-close\" aria-label=\"Fechar aba\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M12 13.4l-4.9 4.9q-.275.275-.7.275t-.7-.275t-.275-.7t.275-.7l4.9-4.9l-4.9-4.9q-.275-.275-.275-.7t.275-.7t.7-.275t.7.275l4.9 4.9l4.9-4.9q.275-.275.7-.275t.7.275t.275.7t-.275.7L13.4 12l4.9 4.9q.275.275.275.7t-.275.7t-.7.275t-.7-.275z\"/></svg></button></div></section>",
+      "css": ".ds-rail { width: 284px; padding: 14px; background: var(--field, #ffffff); color: var(--ink, #1c2433); font: 400 15px var(--font-body, 'Public Sans', system-ui, sans-serif); } .ds-head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 5px; margin-bottom: 4px; border-bottom: 1px solid var(--ink, #1c2433); } .ds-label { font: 700 11px/1.2 var(--font-label, 'Barlow Condensed', 'Arial Narrow', sans-serif); letter-spacing: 0.14em; text-transform: uppercase; color: var(--label, #4f6b58); } .ds-count { font: 400 12px var(--font-value, 'Courier Prime', ui-monospace, monospace); } .ds-tab { display: flex; align-items: center; gap: 8px; min-height: 28px; padding: 0 4px; border-bottom: 1px dotted var(--rule, #7f9a86); cursor: pointer; white-space: nowrap; transition: background-color 100ms ease-out; } .ds-tab:hover { background: var(--stamp-wash, #ece6f6); } .ds-tab:focus-visible { outline: 2px solid var(--stamp, #5b3fa6); outline-offset: -2px; } .ds-num, .ds-meta { font: 400 12px var(--font-value, 'Courier Prime', ui-monospace, monospace); font-variant-numeric: tabular-nums; color: var(--label, #4f6b58); } .ds-name { overflow: hidden; text-overflow: ellipsis; } .ds-meta { margin-left: auto; } .ds-active { color: var(--stamp, #5b3fa6); background: var(--stamp-wash, #ece6f6); font-weight: 700; outline: 2px solid var(--stamp, #5b3fa6); outline-offset: -2px; } .ds-active .ds-num, .ds-active .ds-meta { color: var(--stamp, #5b3fa6); } .ds-unsaved { outline-style: dashed; } .ds-close { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; } .ds-close:hover { color: var(--red, #c8202f); background: var(--red-wash, #f8e1e3); }"
+    },
+    {
+      "name": "Formatting Toolbar",
+      "kind": "custom",
+      "refersTo": "toolbar-button",
+      "description": "Joined 34px squares like a form's character boxes; the active block format fills solid violet.",
+      "html": "<div class=\"ds-toolbar\" role=\"toolbar\"><button class=\"ds-sq ds-on\" aria-pressed=\"true\">H1</button><button class=\"ds-sq\">H2</button><button class=\"ds-sq\">H3</button><button class=\"ds-sq\">H4</button><button class=\"ds-sq\">H5</button><button class=\"ds-sq\" disabled>H6</button></div>",
+      "css": ".ds-toolbar { display: flex; } .ds-sq { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; margin-right: -1px; padding: 0; border: 1px solid var(--ink, #1c2433); border-radius: 0; background: var(--field, #ffffff); color: var(--ink, #1c2433); font: 700 14px var(--font-body, 'Public Sans', system-ui, sans-serif); cursor: pointer; transition: background-color 120ms ease-out, color 120ms ease-out; } .ds-sq:hover:not(:disabled) { position: relative; z-index: 1; background: var(--stamp-wash, #ece6f6); color: var(--stamp, #5b3fa6); } .ds-sq.ds-on, .ds-sq.ds-on:hover { position: relative; z-index: 2; border-color: var(--stamp, #5b3fa6); background: var(--stamp, #5b3fa6); color: var(--field, #ffffff); } .ds-sq:disabled { color: var(--rule, #7f9a86); cursor: not-allowed; } .ds-sq:focus-visible { position: relative; z-index: 3; outline: 2px solid var(--stamp, #5b3fa6); outline-offset: 1px; }"
+    },
+    {
+      "name": "Note Header with Stamp Box",
+      "kind": "custom",
+      "refersTo": "stamp-salvo",
+      "description": "Signature: the note's header form (Arquivo | Modificado | stamp cell). Saved shows the violet SALVO stamp at -7°; unsaved shows the dashed empty slot, which is the save button. Hover the stamp to replay the press.",
+      "html": "<header class=\"ds-note-head\"><div class=\"ds-f\"><span class=\"ds-label\">Arquivo</span><span class=\"ds-value\">trabalho/planejamento.md</span></div><div class=\"ds-f\"><span class=\"ds-label\">Modificado</span><span class=\"ds-value\">01 DEZ 20:17</span></div><div class=\"ds-cellstamp\"><div class=\"ds-stamp\" role=\"status\"><span class=\"ds-word\">Salvo</span><span class=\"ds-date\">01 DEZ 20:17</span></div></div></header><header class=\"ds-note-head\"><div class=\"ds-f\"><span class=\"ds-label\">Arquivo</span><span class=\"ds-value\">ideias.md</span></div><div class=\"ds-f\"><span class=\"ds-label\">Modificado</span><span class=\"ds-value\">01 DEZ 20:17</span></div><div class=\"ds-cellstamp\"><button class=\"ds-slot\"><span class=\"ds-label\">Não salvo</span><span class=\"ds-value ds-v13\">carimbar</span></button></div></header>",
+      "css": ".ds-note-head { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 176px; margin-bottom: 16px; background: var(--field, #ffffff); color: var(--ink, #1c2433); border: 1px solid var(--ink, #1c2433); } .ds-f { display: flex; flex-direction: column; justify-content: center; gap: 3px; min-width: 0; padding: 8px 12px; border-right: 1px solid var(--rule, #7f9a86); } .ds-label { font: 700 11px/1.2 var(--font-label, 'Barlow Condensed', 'Arial Narrow', sans-serif); letter-spacing: 0.14em; text-transform: uppercase; color: var(--label, #4f6b58); } .ds-value { font: 400 14px var(--font-value, 'Courier Prime', ui-monospace, monospace); font-variant-numeric: tabular-nums; } .ds-f .ds-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ds-cellstamp { display: grid; place-items: center; min-height: 64px; padding: 6px; } .ds-stamp { display: flex; flex-direction: column; align-items: center; padding: 4px 12px 5px; border: 3px double var(--stamp, #5b3fa6); color: var(--stamp, #5b3fa6); transform: rotate(-7deg); } .ds-stamp:hover { animation: ds-stamp-press 200ms cubic-bezier(0.2, 0.9, 0.3, 1); } .ds-word { font: 700 19px/1 var(--font-label, 'Barlow Condensed', 'Arial Narrow', sans-serif); letter-spacing: 0.16em; text-transform: uppercase; } .ds-date { font: 700 12px/1.3 var(--font-value, 'Courier Prime', ui-monospace, monospace); } @keyframes ds-stamp-press { from { opacity: 0; transform: rotate(-7deg) scale(1.25); } } @media (prefers-reduced-motion: reduce) { .ds-stamp:hover { animation: none; } } .ds-slot { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 100%; height: 100%; border: 2px dashed var(--rule, #7f9a86); border-radius: 0; background: transparent; cursor: pointer; } .ds-v13 { font-size: 13px; color: var(--label, #4f6b58); } .ds-slot:hover { border-color: var(--stamp, #5b3fa6); background: var(--stamp-wash, #ece6f6); } .ds-slot:hover .ds-label, .ds-slot:hover .ds-value { color: var(--stamp, #5b3fa6); } .ds-slot:focus-visible { outline: 2px solid var(--stamp, #5b3fa6); outline-offset: 2px; }"
+    },
+    {
+      "name": "Confirmation Dialog with Void Stamp",
+      "kind": "card",
+      "refersTo": "dialog",
+      "description": "Nothing vanishes silently: a white sheet with a double-ruled head, a red EXCLUIR stamp beside the question, and a paper action strip.",
+      "html": "<div class=\"ds-dialog\" role=\"alertdialog\"><div class=\"ds-dhead\"><h2>Excluir Arquivo:</h2></div><div class=\"ds-dbody\"><span class=\"ds-void\">Excluir</span><p>Tem certeza que gostaria de excluir ideias.md?</p></div><div class=\"ds-dactions\"><button class=\"ds-btn\">Cancelar</button><button class=\"ds-btn ds-danger\">Excluir</button></div></div>",
+      "css": ".ds-dialog { display: flex; flex-direction: column; width: min(640px, 100%); background: var(--field, #ffffff); color: var(--ink, #1c2433); border: 1px solid var(--ink, #1c2433); font-family: var(--font-body, 'Public Sans', system-ui, sans-serif); } .ds-dhead { display: flex; align-items: center; min-height: 52px; padding: 0 16px; border-bottom: 3px double var(--ink, #1c2433); } .ds-dhead h2 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.01em; } .ds-dbody { display: flex; align-items: center; gap: 20px; padding: 26px 20px; } .ds-dbody p { margin: 0; font-size: 16px; } .ds-void { flex: 0 0 auto; padding: 6px 12px; border: 3px double var(--red, #c8202f); color: var(--red, #c8202f); font: 700 20px/1 var(--font-label, 'Barlow Condensed', 'Arial Narrow', sans-serif); letter-spacing: 0.16em; text-transform: uppercase; transform: rotate(-7deg); } .ds-dactions { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--rule, #7f9a86); background: var(--paper, #eef2e8); } .ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 30px; padding: 4px 12px; border: 1px solid var(--ink, #1c2433); border-radius: 0; background: var(--field, #ffffff); color: var(--ink, #1c2433); font: 600 13px/1.2 var(--font-body, 'Public Sans', system-ui, sans-serif); cursor: pointer; transition: background-color 120ms ease-out, color 120ms ease-out; } .ds-btn:hover { background: var(--stamp-wash, #ece6f6); } .ds-btn:focus-visible { outline: 2px solid var(--stamp, #5b3fa6); outline-offset: 2px; } .ds-danger { border-color: var(--red, #c8202f); color: var(--red, #c8202f); } .ds-danger:hover { background: var(--red-wash, #f8e1e3); }"
+    },
+    {
+      "name": "Annex Block",
+      "kind": "card",
+      "refersTo": "annex-header",
+      "description": "Signature: every extension block in a note is a numbered annex, a white sheet under an 'ANEXO NN · TAG' strip counted in document order.",
+      "html": "<div class=\"ds-note\"><div class=\"ds-annex\" data-tag=\"infinite-canvas\"><div class=\"ds-annex-body\">conteúdo renderizado pela extensão</div></div><div class=\"ds-annex\" data-tag=\"agent-chat\"><div class=\"ds-annex-body\">conteúdo renderizado pela extensão</div></div></div>",
+      "css": ".ds-note { counter-reset: ds-anexo; color: var(--ink, #1c2433); } .ds-annex { counter-increment: ds-anexo; margin: 6px 0 20px; background: var(--field, #ffffff); border: 1px solid var(--ink, #1c2433); } .ds-annex::before { content: \"Anexo \" counter(ds-anexo, decimal-leading-zero) \" · \" attr(data-tag); display: block; padding: 6px 10px; border-bottom: 1px solid var(--ink, #1c2433); background: var(--annex, #e3e9df); font: 700 13px/1.2 var(--font-label, 'Barlow Condensed', 'Arial Narrow', sans-serif); letter-spacing: 0.1em; text-transform: uppercase; } .ds-annex-body { padding: 24px 14px; font: 400 12px var(--font-value, 'Courier Prime', ui-monospace, monospace); color: var(--label, #4f6b58); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Repartição",
+    "overview": "The bureaucracy that took Obsidian away from the author, turned into the user's own paperwork. The shell is a printed public-office form: a header strip of labelled cells, a white sheet of numbered rows down the side, and a central column where each note is a filed document with its own header form. Extension blocks inside a note are numbered annexes. Saving is a violet rubber stamp, struck on the note with the date and time.\n\nThe world is flat, ruled and quiet. Pale form-green paper sits behind everything; anything the user fills in, reads or acts on is a white field drawn with a 1px rule. Navy ink carries text and strong rules, sage carries field rules (dotted between rows), and a violet stamp ink is the only color that means \"this is live\". Stamp red appears only when something is about to end. Corners are square, nothing floats on a shadow, and headers close with a 3px double rule as on a printed form. Density is that of a working form: 28px rows, 30px controls, values in a typewriter face, so the user can tell at a glance which notes are open, which one is active, and whether it is saved.\n\nThree type voices never mix: labels are printed in tracked condensed capitals, values (sizes, dates, paths, counts, code) are typed in Courier Prime, and the user's prose is set in Public Sans. Lumpy, the line-drawn ghost (`src/assets/Phantom.svg`), is a binding brand asset: he rides in the brand cell of the top bar and heads the Welcome sheet, unchanged. The category default this world refuses is the grey panel with one purple accent.\n\nPrevious version: the pastel \"Friendly Ghost\" system is archived at `docs/design/baseline-friendly-ghost/DESIGN.md`.",
+    "keyCharacteristics": [
+      "Paper-green ground, white fields, navy ink, sage rules dotted between rows.",
+      "Violet stamp ink owns every live state; red only for delete, discard and errors.",
+      "Three voices: condensed caps labels, Courier Prime values, Public Sans prose.",
+      "Square corners, 1px ink rules, a 3px double rule under every header; no shadows.",
+      "State drawn on the item itself (outline, weight, wording), never by color alone.",
+      "One expressive motion: the SALVO stamp pressing down right after a save.",
+      "Self-hosted fonts, because corporate networks block font CDNs."
+    ],
+    "rules": [
+      {
+        "name": "The Violet Owns Live State Rule",
+        "body": "Selection, focus, the active note, a pressed control and the SALVO stamp are violet, and nothing else is. If an element is violet, it is live right now.",
+        "section": "colors"
+      },
+      {
+        "name": "The Red Ends Things Rule",
+        "body": "Red appears only for delete, discard and errors. A red element always means something is about to be removed, lost or has failed.",
+        "section": "colors"
+      },
+      {
+        "name": "The Paper and Field Rule",
+        "body": "Green paper is ground; white is field. Anything the user can read, type into or press sits on white with a rule around it; paper is never a control surface.",
+        "section": "colors"
+      },
+      {
+        "name": "The Three Voices Rule",
+        "body": "Labels are condensed tracked capitals, values are Courier Prime, prose is Public Sans, and a label and its value never share a voice. If text names a field, it is a label; if it reports a size, date, path, count or code, it is a value.",
+        "section": "typography"
+      },
+      {
+        "name": "The Two-Digit Rule",
+        "body": "Counts and sequence numbers are written as two-digit values with a leading zero (02, Anexo 01, 01 carregada), sizes with a decimal comma (4,2 KB), dates as \"01 DEZ 20:17\" or dd/mm.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Paper Rule",
+        "body": "Nothing casts a shadow. A sheet is separated from the page by its rule and its whiteness, never by blur or offset.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Square Corner Rule",
+        "body": "Radius is 0 on every element the system draws. The one departure from the grid is the stamp's -7° tilt.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Double Rule Rule",
+        "body": "A header ends in a 3px double ink rule, and a stamp's border is a 3px double rule in its ink. Single rules divide; double rules close.",
+        "section": "shapes"
+      },
+      {
+        "name": "The State on the Item Rule",
+        "body": "Which note is open, active or unsaved is drawn on that note's own row and header: violet outline and 700 weight for active, a dashed outline and \"não salvo\" for unsaved, the stamp box for saved. State is never carried by color alone, and never only somewhere else on screen.",
+        "section": "components"
+      },
+      {
+        "name": "The Nothing Vanishes Silently Rule",
+        "body": "Deleting a file or folder, or closing a note with unsaved changes, first shows a dialog with a red void stamp. Nothing is removed or discarded without one.",
+        "section": "components"
+      },
+      {
+        "name": "The One Stamp Press Rule",
+        "body": "The interface has one expressive motion: the SALVO stamp pressing down right after a save. Everything else is feedback of 100-220ms (a background wash, a fade, a menu dropping 4px, a caret turning), and reduced motion turns all of it off.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do set every printed label in Barlow Condensed 700, uppercase, tracked (11px at 0.14em by default), in the label color, and every value (size, date, path, count, code) in Courier Prime with tabular figures.",
+      "Do put user-facing surfaces on white field with a 1px ink rule, over form-paper ground.",
+      "Do use violet (#5b3fa6) for every live state (selection, focus, active, pressed, saved) and only for live state.",
+      "Do mark state on the item itself: violet outline plus 700 weight for active, dashed outline plus \"não salvo\" for unsaved.",
+      "Do close every header with a 3px double ink rule and separate rows with 1px dotted sage rules.",
+      "Do write counts and sequence numbers with two digits (02, Anexo 01), sizes with a decimal comma, dates as \"01 DEZ 20:17\".",
+      "Do strike a red void stamp in a confirmation dialog before anything is deleted or discarded.",
+      "Do keep Lumpy (`src/assets/Phantom.svg`) in the top bar's brand cell and on the Welcome sheet, drawn as is.",
+      "Do self-host any new font; corporate networks block font CDNs."
+    ],
+    "donts": [
+      "Don't use shadows, blur or elevation on any surface; depth is rule, field and scrim.",
+      "Don't round corners on anything the system draws; radius is 0.",
+      "Don't use red for anything but delete, discard and errors, and don't use violet for anything that is not live.",
+      "Don't mix voices: no Courier labels, no condensed-caps values, no Public Sans paths or sizes.",
+      "Don't signal active, unsaved or saved state by color alone.",
+      "Don't remove a note, file or folder, or drop unsaved changes, without a stamped confirmation.",
+      "Don't add expressive motion beyond the stamp press; other changes stay short feedback (100-220ms washes, fades, a 4px menu drop), and none run under reduced motion.",
+      "Don't use grey panels with a single purple accent; the ground is form-green paper and the panels are white forms."
+    ]
+  }
+}

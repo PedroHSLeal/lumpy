@@ -1,0 +1,534 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T21:40:18+00:00",
+  "title": "Design System: Stackeditto",
+  "extensions": {
+    "colorMeta": {
+      "thistle": {
+        "role": "primary",
+        "displayName": "Thistle",
+        "canonical": "#cdb4db",
+        "tonalRamp": [
+          "#2b1a36",
+          "#57346b",
+          "#824ea1",
+          "#a87ec1",
+          "#d6c2e2",
+          "#e0d2e9",
+          "#ebe1f0",
+          "#f5f0f8"
+        ]
+      },
+      "carnation-pink": {
+        "role": "primary",
+        "displayName": "Carnation Pink",
+        "canonical": "#ffafcc",
+        "tonalRamp": [
+          "#56001f",
+          "#ab003f",
+          "#ff025f",
+          "#ff5895",
+          "#ffbed6",
+          "#ffcee0",
+          "#ffdeea",
+          "#ffeff5"
+        ]
+      },
+      "fairy-tale": {
+        "role": "tertiary",
+        "displayName": "Fairy Tale",
+        "canonical": "#ffc8dd",
+        "tonalRamp": [
+          "#5b0023",
+          "#b60046",
+          "#ff116c",
+          "#ff6ca4",
+          "#ffd2e3",
+          "#ffddea",
+          "#ffe9f1",
+          "#fff4f8"
+        ]
+      },
+      "light-sky-blue": {
+        "role": "secondary",
+        "displayName": "Light Sky Blue",
+        "canonical": "#a2d2ff",
+        "tonalRamp": [
+          "#002b54",
+          "#0056a7",
+          "#0082fb",
+          "#50aaff",
+          "#b6dcff",
+          "#c8e4ff",
+          "#daedff",
+          "#edf6ff"
+        ]
+      },
+      "uranian-blue": {
+        "role": "secondary",
+        "displayName": "Uranian Blue",
+        "canonical": "#bde0fe",
+        "tonalRamp": [
+          "#012f57",
+          "#035eaf",
+          "#0f8dfb",
+          "#66b6fd",
+          "#cbe6fe",
+          "#d8ecfe",
+          "#e5f3ff",
+          "#f2f9ff"
+        ]
+      },
+      "danger-wash": {
+        "role": "tertiary",
+        "displayName": "Danger Wash (Carnation Pink 800)",
+        "canonical": "#ffdeea",
+        "tonalRamp": [
+          "#56001f",
+          "#ab003f",
+          "#ff025f",
+          "#ff5895",
+          "#ffbed6",
+          "#ffcee0",
+          "#ffdeea",
+          "#ffeff5"
+        ]
+      },
+      "danger-ink": {
+        "role": "tertiary",
+        "displayName": "Danger Ink (Carnation Pink 200)",
+        "canonical": "#ab003f",
+        "tonalRamp": [
+          "#56001f",
+          "#ab003f",
+          "#ff025f",
+          "#ff5895",
+          "#ffbed6",
+          "#ffcee0",
+          "#ffdeea",
+          "#ffeff5"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#000000",
+        "tonalRamp": [
+          "#1a1a1a",
+          "#333333",
+          "#555555",
+          "#777777",
+          "#aaaaaa",
+          "#d3d3d3",
+          "#f0f0f0",
+          "#ffffff"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#1a1a1a",
+          "#333333",
+          "#555555",
+          "#777777",
+          "#aaaaaa",
+          "#d3d3d3",
+          "#f0f0f0",
+          "#ffffff"
+        ]
+      },
+      "button-face": {
+        "role": "neutral",
+        "displayName": "Button Face (browser default)",
+        "canonical": "#f0f0f0",
+        "tonalRamp": [
+          "#1a1a1a",
+          "#333333",
+          "#555555",
+          "#777777",
+          "#aaaaaa",
+          "#d3d3d3",
+          "#f0f0f0",
+          "#ffffff"
+        ]
+      },
+      "muted-ink": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "#555555",
+        "tonalRamp": [
+          "#1a1a1a",
+          "#333333",
+          "#555555",
+          "#777777",
+          "#aaaaaa",
+          "#d3d3d3",
+          "#f0f0f0",
+          "#ffffff"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline (lightgray)",
+        "canonical": "#d3d3d3",
+        "tonalRamp": [
+          "#1a1a1a",
+          "#333333",
+          "#555555",
+          "#777777",
+          "#aaaaaa",
+          "#d3d3d3",
+          "#f0f0f0",
+          "#ffffff"
+        ]
+      },
+      "code-wash": {
+        "role": "neutral",
+        "displayName": "Code Wash",
+        "canonical": "#f2f2f2",
+        "tonalRamp": [
+          "#1a1a1a",
+          "#333333",
+          "#555555",
+          "#777777",
+          "#aaaaaa",
+          "#d3d3d3",
+          "#f0f0f0",
+          "#ffffff"
+        ]
+      },
+      "pre-wash": {
+        "role": "neutral",
+        "displayName": "Pre Wash",
+        "canonical": "#f6f6f6",
+        "tonalRamp": [
+          "#1a1a1a",
+          "#333333",
+          "#555555",
+          "#777777",
+          "#aaaaaa",
+          "#d3d3d3",
+          "#f0f0f0",
+          "#ffffff"
+        ]
+      },
+      "scrim": {
+        "role": "neutral",
+        "displayName": "Overlay",
+        "canonical": "rgba(0, 0, 0, 0.3)",
+        "tonalRamp": [
+          "#1a1a1a",
+          "#333333",
+          "#555555",
+          "#777777",
+          "#aaaaaa",
+          "#d3d3d3",
+          "#f0f0f0",
+          "#ffffff"
+        ]
+      },
+      "legacy-lightgreen": {
+        "role": "legacy",
+        "displayName": "lightgreen (legacy → Fairy Tale / Thistle)",
+        "canonical": "#90ee90",
+        "tonalRamp": [
+          "#1a1a1a",
+          "#333333",
+          "#555555",
+          "#777777",
+          "#aaaaaa",
+          "#d3d3d3",
+          "#f0f0f0",
+          "#ffffff"
+        ]
+      },
+      "legacy-lightpink": {
+        "role": "legacy",
+        "displayName": "lightpink (legacy → Fairy Tale)",
+        "canonical": "#ffb6c1",
+        "tonalRamp": [
+          "#1a1a1a",
+          "#333333",
+          "#555555",
+          "#777777",
+          "#aaaaaa",
+          "#d3d3d3",
+          "#f0f0f0",
+          "#ffffff"
+        ]
+      },
+      "legacy-lightslategray": {
+        "role": "legacy",
+        "displayName": "lightslategray (legacy → Button Face)",
+        "canonical": "#778899",
+        "tonalRamp": [
+          "#1a1a1a",
+          "#333333",
+          "#555555",
+          "#777777",
+          "#aaaaaa",
+          "#d3d3d3",
+          "#f0f0f0",
+          "#ffffff"
+        ]
+      },
+      "legacy-lightcoral": {
+        "role": "legacy",
+        "displayName": "lightcoral (legacy → Danger Wash)",
+        "canonical": "#f08080",
+        "tonalRamp": [
+          "#1a1a1a",
+          "#333333",
+          "#555555",
+          "#777777",
+          "#aaaaaa",
+          "#d3d3d3",
+          "#f0f0f0",
+          "#ffffff"
+        ]
+      },
+      "legacy-lightskyblue": {
+        "role": "legacy",
+        "displayName": "lightskyblue (legacy → Light Sky Blue)",
+        "canonical": "#87cefa",
+        "tonalRamp": [
+          "#1a1a1a",
+          "#333333",
+          "#555555",
+          "#777777",
+          "#aaaaaa",
+          "#d3d3d3",
+          "#f0f0f0",
+          "#ffffff"
+        ]
+      },
+      "legacy-red": {
+        "role": "legacy",
+        "displayName": "red (legacy → Danger Ink)",
+        "canonical": "#ff0000",
+        "tonalRamp": [
+          "#1a1a1a",
+          "#333333",
+          "#555555",
+          "#777777",
+          "#aaaaaa",
+          "#d3d3d3",
+          "#f0f0f0",
+          "#ffffff"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Only the 'Lumpy' title on the Welcome screen."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Dialog titles (browser h2), margin 0, ending with a colon."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section labels on the Welcome screen (browser h3 at weight 500)."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All chrome text, sidebar headers and tree rows."
+      },
+      "document-body": {
+        "displayName": "Document Body",
+        "purpose": "Long-form reading (Primeiros Passos), line height 1.55."
+      },
+      "document-h1": {
+        "displayName": "Document H1",
+        "purpose": "Top heading inside long-form documents."
+      },
+      "document-h2": {
+        "displayName": "Document H2",
+        "purpose": "Section heading in documents, with a 1px Uranian Blue rule under it and 32px above."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Button text (browser default size), counts and folder hints."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "button-crossfade",
+        "value": "background-color 0.3s ease-in-out",
+        "purpose": "Primary/secondary button hover color change."
+      },
+      {
+        "name": "row-hover",
+        "value": "background-color 100ms",
+        "purpose": "Tree rows and open-file tabs."
+      },
+      {
+        "name": "disclosure",
+        "value": "transform 150ms ease-out",
+        "purpose": "Section arrow rotating -90deg when collapsed."
+      },
+      {
+        "name": "dropdown-rise",
+        "value": "all 0.5s ease; from translateY(20px) opacity 0",
+        "purpose": "Top-bar dropdown entering and leaving."
+      },
+      {
+        "name": "menu-fade",
+        "value": "opacity 0.5s ease",
+        "purpose": "Context menu appearing and disappearing."
+      },
+      {
+        "name": "elevator-in",
+        "value": "all 0.3s ease-out; from translateY(20px) opacity 0",
+        "purpose": "Welcome joke arriving."
+      },
+      {
+        "name": "elevator-out",
+        "value": "all 0.8s cubic-bezier(1, 0.5, 0.8, 1)",
+        "purpose": "Welcome joke leaving."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "mobile",
+        "value": "560px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The Welcome screen's call to action; Thistle that warms to Carnation Pink on hover.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Workspace</button>",
+      "css": ".ds-btn { font-family: 'JetBrains Mono', Roboto, monospace; font-size: 13.3333px; padding: 2px 6px; min-height: 20px; border: 0; border-radius: 4px; color: #000; cursor: pointer; } .ds-btn-primary { background-color: var(--primary, #cdb4db); transition: background-color 0.3s ease-in-out; } .ds-btn-primary:hover { background-color: #ffafcc; } .ds-btn-primary:focus-visible { outline: 2px solid #000; } @media (prefers-reduced-motion: reduce) { .ds-btn-primary { transition: none; } }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Light Sky Blue button that cools to Uranian Blue on hover.",
+      "html": "<button class=\"ds-btn-s\">Tour</button>",
+      "css": ".ds-btn-s { font-family: 'JetBrains Mono', Roboto, monospace; font-size: 13.3333px; padding: 2px 6px; min-height: 20px; border: 0; border-radius: 4px; color: #000; cursor: pointer; background-color: var(--secondary, #a2d2ff); transition: background-color 0.3s ease-in-out; } .ds-btn-s:hover { background-color: var(--terciary, #bde0fe); } .ds-btn-s:focus-visible { outline: 2px solid #000; }"
+    },
+    {
+      "name": "Default Button",
+      "kind": "button",
+      "refersTo": "button-default",
+      "description": "Browser button face: menus, dropdown items, close buttons.",
+      "html": "<button class=\"ds-btn-d\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg> Fechar</button>",
+      "css": ".ds-btn-d { display: inline-flex; align-items: center; gap: 4px; font-family: 'JetBrains Mono', Roboto, monospace; font-size: 13.3333px; padding: 2px 6px; min-height: 20px; border: 0; border-radius: 4px; background: #f0f0f0; color: #000; cursor: pointer; } .ds-btn-d:hover { background: #e5e5e5; } .ds-btn-d:focus-visible { outline: 2px solid #000; }"
+    },
+    {
+      "name": "Destructive Button",
+      "kind": "button",
+      "refersTo": "button-destructive",
+      "description": "Target style for 'Excluir' (replaces legacy lightcoral).",
+      "html": "<button class=\"ds-btn-x\">Excluir</button>",
+      "css": ".ds-btn-x { font-family: 'JetBrains Mono', Roboto, monospace; font-size: 13.3333px; padding: 2px 6px; min-height: 20px; border: 0; border-radius: 4px; background: #ffdeea; color: #ab003f; cursor: pointer; transition: background-color 0.3s ease-in-out; } .ds-btn-x:hover { background: #ffcee0; } .ds-btn-x:focus-visible { outline: 2px solid #ab003f; }"
+    },
+    {
+      "name": "Formatting Toolbar",
+      "kind": "custom",
+      "refersTo": "button-toolbar",
+      "description": "32px icon squares in groups split by an ink divider; active = Uranian Blue + inset ink ring.",
+      "html": "<div class=\"ds-tb\" role=\"toolbar\"><div class=\"ds-tb-g\"><button class=\"ds-tb-b is-on\" aria-pressed=\"true\"><b>B</b></button><button class=\"ds-tb-b\" aria-pressed=\"false\"><i>I</i></button></div><div class=\"ds-tb-g\"><button class=\"ds-tb-b\">H1</button><button class=\"ds-tb-b\" disabled>H2</button></div></div>",
+      "css": ".ds-tb { display: flex; font-family: 'JetBrains Mono', Roboto, monospace; } .ds-tb-g { display: flex; gap: 4px; padding-right: 4px; margin-right: 4px; } .ds-tb-g:not(:last-child) { border-right: 1px solid #000; } .ds-tb-b { width: 32px; height: 32px; padding: 0; border: 0; border-radius: 4px; background: #f0f0f0; color: #000; font: inherit; font-size: 14px; cursor: pointer; } .ds-tb-b.is-on { background: var(--terciary, #bde0fe); box-shadow: inset 0 0 0 1px #000; } .ds-tb-b:disabled { opacity: 0.4; cursor: not-allowed; } .ds-tb-b:focus-visible { outline: 2px solid #000; }"
+    },
+    {
+      "name": "Top Bar with Dropdown",
+      "kind": "nav",
+      "refersTo": "topbar",
+      "description": "32px Thistle bar; menus open a Thistle panel that rises 20px into place.",
+      "html": "<div class=\"ds-top\"><button class=\"ds-top-b\">☰</button><div class=\"ds-dd\"><button class=\"ds-top-b\">Projeto ▾</button><div class=\"ds-dd-p\"><button class=\"ds-top-b\">Recarregar Workspace</button><button class=\"ds-top-b\">Nova Pasta</button><button class=\"ds-top-b\">Novo Arquivo</button></div></div></div>",
+      "css": ".ds-top { display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 8px; background: var(--primary, #cdb4db); font-family: 'JetBrains Mono', Roboto, monospace; } .ds-top-b { font: inherit; font-size: 13.3333px; padding: 2px 6px; min-height: 20px; border: 0; border-radius: 4px; background: #f0f0f0; cursor: pointer; text-align: left; } .ds-top-b:focus-visible { outline: 2px solid #000; } .ds-dd { position: relative; } .ds-dd-p { position: absolute; top: 26px; left: 0; min-width: 180px; display: flex; flex-direction: column; gap: 4px; padding: 8px; border-radius: 4px; background: var(--primary, #cdb4db); animation: ds-rise 0.5s ease; } @keyframes ds-rise { from { transform: translateY(20px); opacity: 0; } } @media (prefers-reduced-motion: reduce) { .ds-dd-p { animation: none; } }"
+    },
+    {
+      "name": "Sidebar Rows and Open-File Tabs",
+      "kind": "custom",
+      "refersTo": "opened-file-tab",
+      "description": "Pastel plane stack: Uranian sidebar, Light Sky panel, Uranian active tab with an ink bar and 600 weight.",
+      "html": "<div class=\"ds-side\"><div class=\"ds-panel\"><div class=\"ds-tab is-active\">index.md</div><div class=\"ds-tab\">ideias.md <span class=\"ds-fold\">notas/</span></div><div class=\"ds-tab\">todo.md</div></div></div>",
+      "css": ".ds-side { width: 300px; padding: 4px; background: var(--terciary, #bde0fe); font-family: 'JetBrains Mono', Roboto, monospace; font-size: 16px; } .ds-panel { padding: 4px; border-radius: 4px; background: var(--secondary, #a2d2ff); } .ds-tab { position: relative; display: flex; align-items: center; gap: 4px; height: 21px; padding: 0 4px 0 6px; border-radius: 4px; cursor: pointer; white-space: nowrap; transition: background-color 100ms; } .ds-tab:hover { background: #ffc8dd; } .ds-tab:focus-visible { outline: 2px solid #000; outline-offset: -2px; } .ds-tab.is-active { background: var(--terciary, #bde0fe); font-weight: 600; cursor: default; } .ds-tab.is-active::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 3px; border-radius: 4px 0 0 4px; background: #000; } .ds-fold { font-size: 13.3333px; font-weight: 400; color: #555; }"
+    },
+    {
+      "name": "Dialog",
+      "kind": "card",
+      "refersTo": "dialog",
+      "description": "White card with 10px corners over the 30% overlay; title with a colon, field row, right-aligned actions.",
+      "html": "<div class=\"ds-scrim\"><div class=\"ds-dlg\"><h2 class=\"ds-dlg-t\">Renomear Arquivo:</h2><label class=\"ds-dlg-f\"><span>Novo Arquivo:</span><input value=\"notas.md\"></label><div class=\"ds-dlg-a\"><button class=\"ds-dlg-b\">Cancelar</button><button class=\"ds-dlg-b ds-dlg-ok\">Salvar</button></div></div></div>",
+      "css": ".ds-scrim { display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(0,0,0,0.3); font-family: 'JetBrains Mono', Roboto, monospace; } .ds-dlg { display: flex; flex-direction: column; gap: 12px; width: min(900px, 94vw); padding: 12px; border-radius: 10px; background: #fff; } .ds-dlg-t { margin: 0; font-size: 24px; } .ds-dlg-f { display: flex; gap: 8px; align-items: center; white-space: nowrap; } .ds-dlg-f input { width: 100%; font: inherit; } .ds-dlg-a { display: flex; gap: 6px; justify-content: flex-end; } .ds-dlg-b { font: inherit; font-size: 13.3333px; padding: 2px 6px; min-height: 20px; border: 0; border-radius: 4px; background: #f0f0f0; cursor: pointer; } .ds-dlg-ok { background: var(--primary, #cdb4db); transition: background-color 0.3s ease-in-out; } .ds-dlg-ok:hover { background: #ffafcc; } .ds-dlg-b:focus-visible { outline: 2px solid #000; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Friendly Ghost",
+    "overview": "Stackeditto is a markdown workbench that refuses to feel corporate. A small black-outlined ghost (Lumpy, `src/assets/Phantom.svg`) greets you on the Welcome screen, a joke rises into view every few seconds, and the whole interface is set in one monospace face, JetBrains Mono, so the chrome reads like the notes it holds. The palette is five pastel candies from one coherent set: Thistle, Carnation Pink, Fairy Tale, Light Sky Blue and Uranian Blue (`docs/pallete.md`). Thistle is the voice of the chrome, and the two blues build the sidebar in tonal layers.\n\nThe ghost's attitude sets the rules. It is soft but not vague: controls are small, tightly spaced and gently rounded (4px), and their state changes are quick color shifts, never shadows. Playfulness is allowed in small moments: the joke's \"elevator\" ride, the dropdown sliding up into place, the disclosure arrow turning. Every one of those moments must respect `prefers-reduced-motion`. Density is high, as in a tool: 20px buttons, 21px rows, a 32px top bar. The editor gets every remaining pixel.\n\nThe app is flat by rule. Depth is told by stacking pastel planes (Uranian Blue sidebar → Light Sky Blue panel → Uranian Blue active row) and by the single 30% black overlay behind dialogs. Nothing casts a shadow.",
+    "keyCharacteristics": [
+      "One monospace family for everything: chrome, editor, dialogs and the tour.",
+      "Five pastel colors with fixed jobs. Black ink carries text, outlines and every \"this is active\" mark.",
+      "Flat. Pastel planes stack up, and the only darkening is the dialog overlay.",
+      "Compact controls: 4px corners, 2–8px gaps, browser-default sizing where it already works.",
+      "Small playful motion, always with a reduced-motion fallback.",
+      "Portuguese UI copy; code identifiers stay English."
+    ],
+    "rules": [
+      {
+        "name": "The Five Candies Rule",
+        "body": "A new color must come from the five palette colors or their tonal ramps in docs/pallete.md. CSS named colors and one-off hexes are legacy by definition.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink Carries State Rule",
+        "body": "\"Active\" is never shown by a pastel alone: on white or gray, Uranian Blue is only about 1.2:1. Every active or focused state also adds an ink mark: a 600 weight, the 3px black bar, an inset 1px black ring, or a 2px black outline.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Voice Rule",
+        "body": "Never add a second typeface to the app. Hierarchy comes from size and weight (400/500/600/700) within JetBrains Mono.",
+        "section": "typography"
+      },
+      {
+        "name": "The Native Size Rule",
+        "body": "Buttons, h2 and h3 keep the browser's default sizes; the scale is built on top of them rather than overriding them. Text that should line up with button text uses the same ~13.3px.",
+        "section": "typography"
+      },
+      {
+        "name": "The Editor Gets the Rest Rule",
+        "body": "Chrome has fixed sizes (32px bar, 350px sidebar) and the editor takes everything that's left. Never add chrome that takes space from the editor in its own column.",
+        "section": "layout"
+      },
+      {
+        "name": "The No-Shadow Rule",
+        "body": "box-shadow is not used for elevation. The one allowed use is an inset 1px ink ring that marks an active toolbar button, which is a state mark, not depth.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Plane Stack Rule",
+        "body": "To show something sits \"inside\" something else, change the pastel plane (Uranian → Light Sky → Uranian). Don't add a border or a shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** take every color from the five palette colors or their ramps in `docs/pallete.md`: Thistle for chrome, the two blues for the sidebar's planes, Carnation Pink only as the primary hover, Fairy Tale for row hovers.",
+      "**Do** pair every pastel \"active\" state with an ink mark: 600 weight, the 3px ink bar, an inset 1px ink ring, or a 2px ink `:focus-visible` outline.",
+      "**Do** keep controls compact: 4px corners, 20px buttons, 21px rows, 32px toolbar squares, 2–8px gaps.",
+      "**Do** use the CSS variables (`--primary`, `--secondary`, `--terciary`) rather than repeating their hex values. `main.scss` still hard-codes them in `.primary` and `.secondary`; that is legacy.",
+      "**Do** give every animation a `prefers-reduced-motion: reduce` fallback, as `OpenedFiles.vue` does. Only that component has one today.",
+      "**Do** size new dialogs as `min(900px, 94vw)` and give them the 10px corners, 12px padding and right-aligned actions.",
+      "**Do** write UI copy in Portuguese and end dialog titles with a colon, matching the existing dialogs."
+    ],
+    "donts": [
+      "**Don't** use shadows for elevation. Depth is the pastel plane stack plus the single 30% overlay.",
+      "**Don't** add a second typeface; JetBrains Mono covers display, body and labels.",
+      "**Don't** add new CSS named colors (`lightgreen`, `lightpink`, `lightcoral`, `lightslategray`, `lightskyblue`, `lightgray` surfaces, `red`); they are legacy and each has a replacement listed in Colors.",
+      "**Don't** show \"active\" or \"selected\" with color alone: Uranian Blue over Button Face or white is about 1.2:1.",
+      "**Don't** give chrome its own column that takes width from the editor; the editor always gets the rest.",
+      "**Don't** fix dialog widths in px without a viewport cap; the 900px dialogs overflow below 560px."
+    ]
+  }
+}

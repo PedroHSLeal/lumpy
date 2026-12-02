@@ -1,45 +1,63 @@
 <template>
   <div id="app-container">
-    <Topbar v-if="anyApplication" :style="{ height: `${TOPBAR_HEIGHT_IN_PIXELS}px` }" style="flex: 0 0 auto">
-      <button v-if="anyApplication" @click="showWorkspace = !showWorkspace" :style="{ backgroundColor: showWorkspace ? 'var(--terciary)' : '' }" style="display: inline-flex; align-items: center; justify-content: center">
-        <Icon width="16" height="16" icon="material-symbols:menu-rounded" />
-      </button>
+    <Topbar v-if="anyApplication" class="app-topbar">
+      <div class="cell brand">
+        <button class="quiet rail-toggle" type="button" @click="showWorkspace = !showWorkspace" :aria-pressed="showWorkspace" aria-label="Mostrar ou esconder a lateral" :title="showWorkspace ? 'Esconder a lateral' : 'Mostrar a lateral'">
+          <Icon width="20" height="20" icon="material-symbols:menu-rounded" />
+        </button>
+        <img class="lumpy" :src="logo" alt="Lumpy">
+        <span class="wordmark">Stackeditto</span>
+      </div>
 
-      <DropdownMenu>
-        <template #trigger-button="{ showModalFn, modal }">
-          <button @click="showModalFn" style="display: flex; gap: 4px; align-items: center; justify-content: center">
-            Projeto
-            <Icon width="16" height="16" :icon="modal ? 'material-symbols:arrow-drop-up-rounded' : 'material-symbols:arrow-drop-down-rounded'" />
-          </button>
-        </template>
-        <template #dropdown="{ showModalFn }">
-          <button v-if="!anyApplication" @click="() => { populateDirectory(); showModalFn() }">Abrir Workspace</button>
-          <button v-if="anyApplication" @click="() => { populateDirectory(false); showModalFn() }">Recarregar Workspace</button>
-          <button v-if="anyApplication" @click="() => { showNewResourceModal(ModalOperation.DIRECTORY, store.$state.directory!, false); showModalFn() }">Nova Pasta</button>
-          <button v-if="anyApplication" @click="() => { showNewResourceModal(ModalOperation.FILE, store.$state.directory!, false); showModalFn() }">Novo Arquivo</button>
-          <button v-if="anyApplication && !isMobile" @click="() => { showOrCreateExtension(); showModalFn() }">Extensoes</button>
-        </template>
-      </DropdownMenu>
+      <div class="cell field wide-only">
+        <span class="label">Workspace</span>
+        <span class="value">{{ workspaceName }}/</span>
+      </div>
+      <div class="cell field wide-only">
+        <span class="label">Extensões</span>
+        <span class="value">{{ extensionCountLabel }}</span>
+      </div>
 
-      <DropdownMenu v-if="anyApplication">
-        <template #trigger-button="{ showModalFn, modal }">
-          <button @click="showModalFn" style="display: flex; gap: 4px; align-items: center; justify-content: center">
-            Arquivo
-            <Icon width="16" height="16" :icon="modal ? 'material-symbols:arrow-drop-up-rounded' : 'material-symbols:arrow-drop-down-rounded'" />
-          </button>
-        </template>
-        <template #dropdown="{ showModalFn }">
-          <button @click="() => { saveFile(); showModalFn() }">Salvar Arquivo</button>
-          <!-- TODO: salvar todas as alteracoes no opened files -->
-        </template>
-      </DropdownMenu>
+      <div class="cell menus">
+        <DropdownMenu>
+          <template #trigger-button="{ showModalFn, modal }">
+            <button type="button" @click="showModalFn" :aria-expanded="modal">
+              Projeto
+              <Icon width="18" height="18" :icon="modal ? 'material-symbols:arrow-drop-up-rounded' : 'material-symbols:arrow-drop-down-rounded'" />
+            </button>
+          </template>
+          <template #dropdown="{ showModalFn }">
+            <button v-if="!anyApplication" @click="() => { populateDirectory(); showModalFn() }">Abrir Workspace</button>
+            <button v-if="anyApplication" @click="() => { populateDirectory(false); showModalFn() }">Recarregar Workspace</button>
+            <button v-if="anyApplication" @click="() => { showNewResourceModal(ModalOperation.DIRECTORY, store.$state.directory!, false); showModalFn() }">Nova Pasta</button>
+            <button v-if="anyApplication" @click="() => { showNewResourceModal(ModalOperation.FILE, store.$state.directory!, false); showModalFn() }">Novo Arquivo</button>
+            <button v-if="anyApplication && !isMobile" @click="() => { showOrCreateExtension(); showModalFn() }">Extensões</button>
+          </template>
+        </DropdownMenu>
+
+        <DropdownMenu v-if="anyApplication">
+          <template #trigger-button="{ showModalFn, modal }">
+            <button type="button" @click="showModalFn" :aria-expanded="modal">
+              Arquivo
+              <Icon width="18" height="18" :icon="modal ? 'material-symbols:arrow-drop-up-rounded' : 'material-symbols:arrow-drop-down-rounded'" />
+            </button>
+          </template>
+          <template #dropdown="{ showModalFn }">
+            <button :disabled="!fileKey" @click="() => { saveFile(); showModalFn() }">Salvar Arquivo</button>
+            <!-- TODO: salvar todas as alteracoes no opened files -->
+          </template>
+        </DropdownMenu>
+      </div>
     </Topbar>
 
-    <div id="widgets" :style="{ height: widgetHeight }" style="display: flex">
-      <Workspace v-if="showWorkspace" @onSelectDirectory="selectDirectory" @onSelectFile="openFile" @menuAction="triggerMenuAction" :workspaceData="store.$state.directory" :style="{ width: `${WORKSPACE_WIDTH_IN_PIXELS}px` }" style="flex-shrink: 0;" />
-      <Welcome v-if="!anyApplication" @action="triggerWelcomeAction" style="flex-grow: 1" />
-      <div v-if="anyApplication && fileValue" :style="{ width: editorWidth }" class="fancy-scroll" style="overflow: auto">
-        <Editor :value="fileValue" :openedFiles="openedFiles" :activeFile="fileKey" @selectOpenedFile="reopenFile" @closeOpenedFile="closeOpenedFile" />
+    <div id="widgets" :class="{ 'rail-open': anyApplication && showWorkspace }">
+      <Workspace v-if="showWorkspace" class="rail" @onSelectDirectory="selectDirectory" @onSelectFile="openFile" @onSelectOpenedFile="reopenFile" @onCloseOpenedFile="closeOpenedFile" @menuAction="triggerMenuAction" :openedFiles="openedFiles" :activeFile="fileKey" :workspaceData="store.$state.directory" />
+      <Welcome v-if="!anyApplication" @action="triggerWelcomeAction" class="welcome-area" />
+      <div v-if="anyApplication && fileValue" class="editor-area fancy-scroll">
+        <Editor :value="fileValue" @save="saveFile" />
+      </div>
+      <div v-else-if="anyApplication" class="editor-area editor-empty">
+        <p>Nenhuma nota aberta. Escolha um arquivo no Workspace.</p>
       </div>
     </div>
 
@@ -47,6 +65,7 @@
     <NewFileOrDirectoryModal v-if="showNewResource" :workspace="newResourceWorkspace!" :operation="newResourceOperation!" @onConfirm="saveNewFileOrDirectory" @onCancel="showNewResource = false" />
     <RenameResourceModal v-if="showRenameResource" :resourceName="renameResourceName" :operation="renameResourceOperation!" @onConfirm="renameResource" @onCancel="() => showRenameResource = false" />
     <FirstStepsModal v-if="showFirstSteps" @onClose="() => showFirstSteps = false" />
+    <DiscardChangesModal v-if="pendingClose" :path="pendingClose" @onCancel="pendingClose = null" @onDiscard="confirmClose(false)" @onSave="confirmClose(true)" />
     <DeleteResourceModal v-if="showDeleteResource" :operation="deleteResourceOperation!" @onConfirm="deleteResource" @onCancel="() => showDeleteResource = false" />
 
     <Transition>
@@ -67,6 +86,7 @@ import ExtensionModal from './components/modals/ExtensionModal.vue';
 import NewFileOrDirectoryModal from './components/modals/NewFileOrDirectoryModal.vue';
 import RenameResourceModal from './components/modals/RenameResourceModal.vue';
 import DeleteResourceModal from './components/modals/DeleteResourceModal.vue';
+import DiscardChangesModal from './components/modals/DiscardChangesModal.vue';
 import LoadingModal from './components/modals/LoadingModal.vue';
 import FirstStepsModal from './components/modals/FirstStepsModal.vue';
 import DropdownMenu from './components/DropdownMenu.vue';
@@ -81,7 +101,9 @@ import { useFileSystem } from './services/file-system';
 import { EXTENSION_STRUCTURE, useUntrustedScripts, useUntrustedModules } from '@/services/untrusted-code-extensions';
 
 import { useFileSystemStore } from './store/file-system';
-import { getProsemirrorText } from './services/prosemirror';
+import { getProsemirrorText, isDocDirty, markDocSaved, replaceProsemirrorDoc, useEditorState } from './services/prosemirror';
+import { useNoteStatus } from './services/note-status';
+import logo from './assets/Phantom.svg';
 import { useOpenFiles } from './services/opened-files';
 import { type Value } from './services/markdown/remark';
 
@@ -92,6 +114,7 @@ import { useFileSystemManipulation } from './services/file-system/utils';
 let fs: ReturnType<typeof useFileSystem>;
 
 const of = useOpenFiles();
+const noteStatus = useNoteStatus();
 const fsImpl = useFileSystemManipulation();
 
 const { executeUntrustedScript } = useUntrustedScripts();
@@ -99,11 +122,14 @@ const { registerUntrustedModules } = useUntrustedModules();
 const store = useFileSystemStore();
 const isMobile = useMediaQuery("(max-width: 560px)");
 
-const TOPBAR_HEIGHT_IN_PIXELS = 32;
-const WORKSPACE_WIDTH_IN_PIXELS = 350;
-
-const editorWidth = computed(() => showWorkspace.value ? `calc(100% - ${WORKSPACE_WIDTH_IN_PIXELS}px)` : `100%`);
-const widgetHeight = `calc(100vh - ${TOPBAR_HEIGHT_IN_PIXELS}px)`;
+// campos do cabeçalho: nome da pasta aberta e quantos scripts de extensão foram carregados
+const workspaceName = computed(() => store.$state.directory?.handle?.name ?? "");
+const extensionCountLabel = computed(() => {
+  const count = store.$state.configDirectory
+    ? fsImpl.getAllFilesFromDirectory(store.$state.configDirectory).filter(file => file.extensionFile == "js" && file.size > 0).length
+    : 0;
+  return `${String(count).padStart(2, "0")} ${count == 1 ? "carregada" : "carregadas"}`;
+});
 
 const anyApplication = computed(() => store.$state.originalHandler != null);
 
@@ -125,6 +151,10 @@ const renameResourceName = ref("");
 const renameResourceOperation = ref<ModalOperation | null>(null);
 
 const showDeleteResource = ref<boolean>(false);
+
+// fechar a nota ativa com alterações não salvas para no diálogo de descartar
+const pendingClose = ref<string | null>(null);
+const { state: editorState } = useEditorState();
 const deleteResourceOperation = ref<ModalOperation | null>(null);
 
 const showNewResource = ref<boolean>(false);
@@ -132,6 +162,18 @@ const newResourceWorkspace = shallowRef<CustomDirectory | null>(null);
 const newResourceOperation = ref<ModalOperation | null>(null);
 
 let resourceActionData: CustomDirectory | CustomFile | null = null;
+
+// o host: o que as extensões enxergam além de registerHtmlBlock/getModule (a pasta aberta e a nota ativa).
+// O agent harness (playground/agent-harness) depende dele. Caminhos de nota são relativos à pasta, sem o nome dela.
+(globalThis as any).stackedittoHost = {
+  get workspace() { return store.$state.originalHandler as FileSystemDirectoryHandle | null; },
+  editor: {
+    getNotePath: () => fileKey.value.endsWith(".md") ? fileKey.value.split("/").slice(1).join("/") : null,
+    getMarkdown: () => getProsemirrorText(),
+    setMarkdown: (text: string) => replaceProsemirrorDoc(text),
+    saveNote: () => saveFile(),
+  },
+};
 
 onMounted(() => { });
 
@@ -174,9 +216,22 @@ async function executeUntrustedScripts() {
 
 // grava no handle do arquivo da aba ativa (antes usava o "último aberto", que não acompanhava a troca de aba
 // e fazia o conteúdo de um arquivo ser salvo por cima de outro)
-async function saveFile() {
+async function saveFile(): Promise<boolean> {
   const opened = of.getFile(fileKey.value);
-  if (opened) await fsImpl.saveFile(opened.handler, await getProsemirrorText());
+  if (!opened) return false;
+  const path = fileKey.value;
+  try {
+    await fsImpl.saveFile(opened.handler, await getProsemirrorText());
+  } catch (error) {
+    // a casa do carimbo mostra a falha; a nota continua marcada como não salva
+    console.error(error);
+    noteStatus.markFailed(path, error instanceof Error ? error.message : String(error));
+    return false;
+  }
+  // o carimbo SALVO: a nota volta a estar limpa e ganha a data desta gravação
+  markDocSaved();
+  noteStatus.markSaved(path);
+  return true;
 }
 
 async function reloadDirectoryStructure() {
@@ -264,8 +319,29 @@ async function reopenFile(openedFileRelativePath: string) {
   fileValue.value = customFile;
 }
 
-// fecha a aba (descarta as edições não salvas dela); se era a ativa, passa para a vizinha ou esvazia o editor
+// a nota ativa com alterações não fecha direto: o diálogo pergunta se salva ou descarta
 async function closeOpenedFile(openedFileRelativePath: string) {
+  if (openedFileRelativePath == fileKey.value && isDocDirty(editorState.value)) {
+    pendingClose.value = openedFileRelativePath;
+    return;
+  }
+  await discardAndClose(openedFileRelativePath);
+}
+
+async function confirmClose(save: boolean) {
+  const path = pendingClose.value;
+  if (!path) return;
+  if (save && !(await saveFile())) {
+    // a gravação falhou: a nota fica aberta e a casa do carimbo mostra o erro
+    pendingClose.value = null;
+    return;
+  }
+  pendingClose.value = null;
+  await discardAndClose(path);
+}
+
+// fecha a aba (descarta as edições não salvas dela); se era a ativa, passa para a vizinha ou esvazia o editor
+async function discardAndClose(openedFileRelativePath: string) {
   const files = openedFiles.value;
   const index = files.indexOf(openedFileRelativePath);
 
@@ -410,5 +486,112 @@ async function deleteResource(operation: ModalOperation) {
   flex-direction: column;
   height: 100%;
   width: 100vw;
+}
+
+// cabeçalho do formulário: células separadas por réguas verticais
+.app-topbar {
+  flex: 0 0 var(--topbar-height);
+
+  .cell {
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    border-right: 1px solid var(--rule);
+  }
+
+  .brand {
+    gap: 10px;
+    padding-left: 8px;
+    border-right-color: var(--ink);
+  }
+
+  .rail-toggle {
+    min-height: 34px;
+    padding: 0 6px;
+
+    &[aria-pressed="true"] {
+      background: var(--stamp-wash);
+      color: var(--stamp);
+    }
+  }
+
+  .lumpy {
+    height: 26px;
+    width: auto;
+  }
+
+  .wordmark {
+    font: 700 22px/1 var(--font-label);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .field {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2px;
+    min-width: 150px;
+  }
+
+  .menus {
+    gap: 8px;
+    border-right: 0;
+  }
+}
+
+#widgets {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.rail {
+  flex: 0 0 var(--rail-width);
+  width: var(--rail-width);
+}
+
+.welcome-area {
+  flex: 1 1 auto;
+}
+
+// a coluna da nota é o eixo da tela; o papel do formulário fica em volta
+.editor-area {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: auto;
+}
+
+.editor-empty {
+  display: grid;
+  place-items: center;
+
+  p {
+    margin: 0;
+    font: 400 14px var(--font-value);
+    color: var(--label);
+  }
+}
+
+@media (max-width: 760px) {
+  .app-topbar .wide-only {
+    display: none;
+  }
+}
+
+// no celular a lateral ocupa a tela inteira enquanto está aberta
+@media (max-width: 560px) {
+  .rail {
+    flex-basis: 100%;
+    width: 100%;
+  }
+
+  #widgets.rail-open .editor-area {
+    display: none;
+  }
+
+  .app-topbar .wordmark {
+    display: none;
+  }
 }
 </style>

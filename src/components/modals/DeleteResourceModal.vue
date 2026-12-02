@@ -1,27 +1,23 @@
 <template>
   <Modal>
-    <div style="background-color: white; display: flex; flex-direction: column; gap: 12px; width: 900px; border-radius: 10px; padding: 12px">
-      <h2 v-if="isFileOperation" style="margin: 0; flex: 1 0 auto">Excluir Arquivo:</h2>
-      <h2 v-else-if="isDirectoryOperation" style="margin: 0; flex: 1 0 auto">Excluir Pasta:</h2>
-      <div id="entry-text" style="display: flex; gap: 8px;">
-        <Icon width="72" height="72" icon="material-symbols:delete-forever-outline" color="red"/>
-        <span style="width: 100%; align-self: center;">
-          Tem certeza que gostaria de excluir {{ resourceName }}?
-        </span>
+    <div class="dialog" role="alertdialog" aria-modal="true" :aria-label="isFileOperation ? 'Excluir arquivo' : 'Excluir pasta'">
+      <div class="dialog-head">
+        <h2 v-if="isFileOperation">Excluir Arquivo:</h2>
+        <h2 v-else-if="isDirectoryOperation">Excluir Pasta:</h2>
       </div>
-      <div id="operations" style="height: 22px; display: flex; gap: 6px; align-items: center; justify-content: space-between">
-        <div id="buttons" style="display: flex; gap: 6px; flex: 1 0 auto; justify-content: flex-end;">
-          <button @click="emits('onCancel')" style="background-color: lightslategray">Cancelar</button>
-          <button @click="onConfirm" style="background-color: lightcoral">Excluir</button>
-        </div>
+      <div id="entry-text" class="dialog-body confirm">
+        <span class="void-stamp" aria-hidden="true">Excluir</span>
+        <p>Tem certeza que gostaria de excluir {{ resourceName }}?</p>
+      </div>
+      <div id="operations" class="dialog-actions">
+        <button @click="emits('onCancel')">Cancelar</button>
+        <button class="danger" @click="onConfirm">Excluir</button>
       </div>
     </div>
   </Modal>
 </template>
 <script setup lang="ts">
 import { computed } from 'vue';
-
-import { Icon } from "@iconify/vue";
 
 import { ModalOperation } from '@/models/file-system';
 
@@ -39,3 +35,29 @@ function onConfirm() {
 }
 
 </script>
+
+<style scoped lang="scss">
+.confirm {
+  flex-direction: row;
+  align-items: center;
+  gap: 20px;
+  padding: 26px 20px;
+
+  p {
+    margin: 0;
+    font-size: 16px;
+  }
+}
+
+/* nada some sem carimbo: o vermelho de "excluir" antes de confirmar */
+.void-stamp {
+  flex: 0 0 auto;
+  padding: 6px 12px;
+  border: 3px double var(--red);
+  color: var(--red);
+  font: 700 20px/1 var(--font-label);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transform: rotate(-7deg);
+}
+</style>

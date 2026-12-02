@@ -1,22 +1,130 @@
+// Repartição: o app como um formulário impresso. Direção em .impeccable/surfaces/src-app-vue.md;
+// o visual anterior está arquivado em docs/design/baseline-friendly-ghost/.
+
+// fontes hospedadas no projeto (redes corporativas costumam bloquear o Google Fonts)
+@font-face {
+  font-family: "Public Sans";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./assets/fonts/public-sans-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Public Sans";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./assets/fonts/public-sans-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Public Sans";
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./assets/fonts/public-sans-italic-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Public Sans";
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./assets/fonts/public-sans-italic-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@each $weight in 500, 700 {
+  @font-face {
+    font-family: "Barlow Condensed";
+    font-style: normal;
+    font-weight: $weight;
+    font-display: swap;
+    src: url("./assets/fonts/barlow-condensed-#{$weight}-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+  @font-face {
+    font-family: "Barlow Condensed";
+    font-style: normal;
+    font-weight: $weight;
+    font-display: swap;
+    src: url("./assets/fonts/barlow-condensed-#{$weight}-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  }
+}
+// JetBrains Mono: só para editar código de extensão (fonte variável, um arquivo por subconjunto)
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("./assets/fonts/jetbrains-mono-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("./assets/fonts/jetbrains-mono-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@each $weight in 400, 700 {
+  @font-face {
+    font-family: "Courier Prime";
+    font-style: normal;
+    font-weight: $weight;
+    font-display: swap;
+    src: url("./assets/fonts/courier-prime-#{$weight}-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+  @font-face {
+    font-family: "Courier Prime";
+    font-style: normal;
+    font-weight: $weight;
+    font-display: swap;
+    src: url("./assets/fonts/courier-prime-#{$weight}-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  }
+}
+
 :root {
-  // <color name="Thistle" hex="cdb4db" r="205" g="180" b="219" />
-  --primary: #cdb4db;
-  // <color name="Fairy Tale" hex="ffc8dd" r="255" g="200" b="221" />
-  // <color name="Light Sky Blue" hex="a2d2ff" r="162" g="210" b="255" />
-  --secondary: #a2d2ff;
-  // <color name="Carnation pink" hex="ffafcc" r="255" g="175" b="204" />
-  // <color name="Uranian Blue" hex="bde0fe" r="189" g="224" b="254" />
-  --terciary: #bde0fe;
+  // papel e tinta
+  --paper: #eef2e8;      // o papel do formulário, atrás de tudo
+  --field: #ffffff;      // campos e folhas
+  --annex: #e3e9df;      // faixas de cabeçalho, código, linha do anexo
+  --ink: #1c2433;        // texto, réguas fortes
+  --rule: #7f9a86;       // réguas de campo (pontilhadas entre linhas)
+  --label: #4f6b58;      // rótulos impressos do formulário
+  // carimbos
+  --stamp: #5b3fa6;      // violeta: todo estado vivo (seleção, foco, ativo, SALVO)
+  --stamp-wash: #ece6f6;
+  --red: #c8202f;        // vermelho: excluir, erro
+  --red-wash: #f8e1e3;
+  --scrim: rgba(28, 36, 51, 0.45);
+
+  --font-body: "Public Sans", system-ui, sans-serif;
+  --font-label: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-value: "Courier Prime", ui-monospace, monospace;
+  --font-code: "JetBrains Mono", ui-monospace, monospace; // editor de código das extensões
+
+  --topbar-height: 52px;
+  --rail-width: 312px;
 }
 
 * {
   box-sizing: border-box;
-  font-family: "JetBrains Mono", "Roboto", monospace;
 }
 
 body {
   margin: 0;
   padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  caret-color: var(--stamp);
+  -webkit-font-smoothing: antialiased;
 }
 
 body,
@@ -25,35 +133,121 @@ body,
   overflow: hidden;
 }
 
+::selection {
+  background: var(--stamp-wash);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--stamp);
+  outline-offset: 2px;
+}
+
+// rótulo impresso e valor preenchido nunca dividem a mesma voz
+.label {
+  font: 700 11px/1.2 var(--font-label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--label);
+}
+
+.value {
+  font-family: var(--font-value);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+// botão do formulário: campo branco, régua de tinta, cantos retos
 button {
-  padding: 2px 6px;
-  border: 0;
-  border-radius: 4px;
-  min-height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 4px 12px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: var(--field);
+  color: var(--ink);
+  font: 600 13px/1.2 var(--font-body);
   cursor: pointer;
+  transition: background-color 120ms ease-out, color 120ms ease-out;
 
+  &:hover:not(:disabled) {
+    background: var(--stamp-wash);
+  }
+
+  &:disabled {
+    border-color: var(--rule);
+    color: var(--rule);
+    cursor: not-allowed;
+  }
+
+  // ação principal: tinta cheia; desligada, volta a ser uma casa vazia
   &.primary {
-    transition: background-color 0.3s ease-in-out;
-    background-color: #cdb4db;
+    background: var(--ink);
+    color: var(--field);
 
-    &:hover {
-      background-color: #ffafcc;
+    &:hover:not(:disabled) {
+      background: var(--stamp);
+    }
+
+    &:disabled {
+      border-color: var(--rule);
+      background: var(--annex);
+      color: var(--label);
     }
   }
 
   &.secondary {
-    transition: background-color 0.3s ease-in-out;
-    background-color: #a2d2ff;
+    background: var(--annex);
+  }
 
-    &:hover {
-      background-color: #bde0fe;
+  &.danger {
+    border-color: var(--red);
+    color: var(--red);
+
+    &:hover:not(:disabled) {
+      background: var(--red-wash);
+    }
+  }
+
+  &.quiet {
+    border-color: transparent;
+    background: transparent;
+
+    &:hover:not(:disabled) {
+      background: var(--stamp-wash);
     }
   }
 }
 
+input[type="text"] {
+  min-height: 30px;
+  padding: 4px 8px;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  background: var(--field);
+  color: var(--ink);
+  font: 400 14px var(--font-value);
+
+  &::placeholder {
+    color: var(--label);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--stamp);
+    outline-offset: -1px;
+    border-color: var(--stamp);
+  }
+}
+
 .fancy-scroll {
+  scrollbar-color: var(--rule) transparent;
+
   &::-webkit-scrollbar {
-    width: 16px;
+    width: 12px;
+    height: 12px;
   }
 
   &::-webkit-scrollbar-track {
@@ -61,13 +255,102 @@ button {
   }
 
   &::-webkit-scrollbar-thumb {
-    background: black;
-    border: 4px solid transparent;
+    background: var(--rule);
+    border: 3px solid transparent;
     background-clip: content-box;
-    border-radius: 12px;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background-color: var(--ink);
   }
 
   &::-webkit-scrollbar-corner {
     background: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}
+
+// ---- diálogos: uma folha do formulário sobre o papel escurecido --------------------------------
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(640px, 94vw);
+  max-height: 90vh;
+  background: var(--field);
+  border: 1px solid var(--ink);
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 16px;
+  border-bottom: 3px double var(--ink);
+
+  h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  .close {
+    margin-left: auto;
+  }
+}
+
+.dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 16px;
+  min-height: 0;
+}
+
+// campo: rótulo impresso à esquerda, valor à direita
+.dialog-field {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+
+  input {
+    width: 100%;
+  }
+}
+
+.dialog-hint {
+  margin: 0;
+  font: 400 13px/1.5 var(--font-body);
+  color: var(--label);
+
+  &.error {
+    color: var(--red);
+  }
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--rule);
+  background: var(--paper);
+}
+
+@media (max-width: 560px) {
+  .dialog-field {
+    grid-template-columns: 1fr;
+    gap: 6px;
   }
 }

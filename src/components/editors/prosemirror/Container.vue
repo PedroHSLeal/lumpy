@@ -1,9 +1,17 @@
 <template>
-  <div style="display: flex; flex-direction: column; padding: 0 12px 6px; width: 100%">
-    <slot name="tabs" />
-    <div style="height: 6px" />
-    <p style="margin: 0 0 12px 0; text-align: center; color: lightgray; cursor: default;">--*--</p>
+  <div class="note-column">
     <slot/>
-    <p style="margin: 12px 0 0 0; text-align: center; color: lightgray; cursor: default;">--*--</p>
   </div>
 </template>
+
+<style scoped>
+/* a coluna da nota é o eixo da tela: tudo o mais se pendura nela */
+.note-column {
+  display: flex;
+  flex-direction: column;
+  width: min(820px, 100%);
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 22px 24px 64px;
+}
+</style>

@@ -24,6 +24,9 @@ export class HtmlBlockView implements NodeView {
     const { tag, attrs, content } = node.attrs.params;
 
     const containerElement = document.createElement("div");
+    // só apresentação: o CSS numera os blocos como anexos ("Anexo 01 · tag"); quem lê o bloco usa os atributos com namespace
+    containerElement.className = "html-block";
+    containerElement.dataset.tag = tag;
     containerElement.setAttributeNS(HTML_BLOCK_NAMESPACE, HTML_BLOCK_ATTRIBUTE.TAG, tag);
     containerElement.setAttributeNS(HTML_BLOCK_NAMESPACE, HTML_BLOCK_ATTRIBUTE.POSITION, getPos()!.toString());
 

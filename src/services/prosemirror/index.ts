@@ -3,8 +3,9 @@ import { dropCursor } from "prosemirror-dropcursor";
 import { buildKeymap } from "prosemirror-example-setup";
 import { gapCursor } from "prosemirror-gapcursor";
 import { keymap } from "prosemirror-keymap";
-import { EditorState } from "prosemirror-state";
+import { EditorState, Plugin, PluginKey, type Command } from "prosemirror-state";
 import { EditorView, type NodeViewConstructor } from "prosemirror-view";
+import { shallowRef } from "vue";
 
 import { buildInputRules } from "./input-rules";
 import { mySchema } from "./schema";
@@ -21,8 +22,49 @@ export const defaultNodeViews: { [node: string]: NodeViewConstructor } = {
   html_block: (...args) => new HtmlBlockView(...args),
 };
 
+// state atual do editor, exposto para a barra marcar o botão do bloco onde está o cursor
+const currentState = shallowRef<EditorState | null>(null);
+
+const editorStateTracker = new Plugin({
+  view(view) {
+    currentState.value = view.state;
+    return {
+      update(view) { currentState.value = view.state; },
+      destroy() { if (currentState.value === view.state) currentState.value = null; },
+    };
+  },
+});
+
+export function useEditorState() {
+  return { state: currentState };
+}
+
+// "não salvo": liga em qualquer transação que muda o documento e desliga quando o arquivo é gravado.
+// Um state novo (arquivo aberto ou trocado) começa limpo.
+const savedStateKey = new PluginKey<{ dirty: boolean }>("saved-state");
+
+const savedStateTracker = new Plugin<{ dirty: boolean }>({
+  key: savedStateKey,
+  state: {
+    init: () => ({ dirty: false }),
+    apply: (tr, value) => tr.getMeta(savedStateKey) === "saved" ? { dirty: false } : tr.docChanged ? { dirty: true } : value,
+  },
+});
+
+export function isDocDirty(state: EditorState | null) {
+  return !!state && !!savedStateKey.getState(state)?.dirty;
+}
+
+export function markDocSaved(view?: EditorView) {
+  let chosenView = view ?? defaultView;
+  if (chosenView) chosenView.dispatch(chosenView.state.tr.setMeta(savedStateKey, "saved"));
+}
+
 // Só dependem do schema (fixo), então são criados uma vez e compartilhados por todos os states.
 const plugins = [
+  editorStateTracker,
+  savedStateTracker,
+
   buildInputRules(mySchema),
 
   keymap(baseKeymap),
@@ -55,6 +97,14 @@ export async function updateProsemirrorView(view: EditorView, content: Value) {
   view.updateState(state);
 }
 
+// troca o documento inteiro numa transação, sem criar um state novo: a nota continua marcada como
+// "não salva" (updateProsemirrorView zera essa marca). É o que o host usa quando uma extensão edita a nota.
+export async function replaceProsemirrorDoc(content: Value, view?: EditorView) {
+  let chosenView = view ?? defaultView;
+  let doc = await markdownToProseMirror(content);
+  chosenView.dispatch(chosenView.state.tr.replaceWith(0, chosenView.state.doc.content.size, doc.content));
+}
+
 export async function getProsemirrorText(view?: EditorView) {
   let chosenView = view ?? defaultView;
   // markdown de cada bloco, por tag, na ordem em que aparecem no documento
@@ -77,6 +127,16 @@ export async function getProsemirrorText(view?: EditorView) {
   // uma única passada no texto, em vez de um replace no documento inteiro por bloco
   return markdownContent.replace(HTML_BLOCK_PLACEHOLDER.PATTERN, (placeholder, tag: string) =>
     outsideHtmlByTag.get(tag)?.shift() ?? placeholder);
+}
+
+// roda um comando do ProseMirror no editor e devolve o foco a ele, para continuar digitando
+export function runCommand(command: Command, view?: EditorView) {
+  let chosenView = view ?? defaultView;
+  if (!chosenView) return false;
+
+  let applied = command(chosenView.state, chosenView.dispatch, chosenView);
+  chosenView.focus();
+  return applied;
 }
 
 export function executeCommand(commandFn: (view: EditorView, state: EditorState, dispathFn: EditorView["dispatch"]) => unknown, view?: EditorView) {

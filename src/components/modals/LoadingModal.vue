@@ -1,8 +1,8 @@
 <template>
   <Modal>
-    <div style="background-color: white; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 20px; width: 250px; border-radius: 10px; padding: 12px">
-      <Icon width="108" height="108" icon="svg-spinners:90-ring-with-bg" />
-      <span>Espere um momento...</span>
+    <div class="dialog loading" role="status" aria-live="polite">
+      <Icon width="40" height="40" icon="svg-spinners:90-ring" />
+      <span class="value">Espere um momento...</span>
     </div>
   </Modal>
 </template>
@@ -11,3 +11,18 @@ import { Icon } from "@iconify/vue";
 
 import Modal from '../Modal.vue';
 </script>
+
+<style scoped lang="scss">
+.loading {
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  width: auto;
+  padding: 18px 22px;
+  color: var(--stamp);
+
+  .value {
+    color: var(--ink);
+  }
+}
+</style>
