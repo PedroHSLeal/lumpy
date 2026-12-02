@@ -1,5 +1,5 @@
 ---
-name: Stackeditto
+name: Lumpy
 description: A browser-only markdown notebook dressed as a Brazilian public-office form, with paper-green ground, navy ink, sage rules and a violet rubber stamp for every live state.
 colors:
   paper: "#eef2e8"
@@ -287,7 +287,7 @@ components:
     rounded: "{rounded.none}"
 ---
 
-# Design System: Stackeditto
+# Design System: Lumpy
 
 ## Overview
 
@@ -366,7 +366,7 @@ A printed form on green paper: two neutrals for ground and field, two inks for t
 
 One central axis. The screen is a 52px top bar over a double rule, a 312px white rail on the left closed by a 1px ink rule, and the editor area on form paper, where a single note column (820px wide at most, padded 22px top, 24px sides, 64px bottom) is centered. Everything else hangs off that column.
 
-- **Top bar:** a row of cells divided by vertical sage rules (the brand cell's rule is ink), each padded 14px: brand cell (rail toggle, Lumpy at 26px tall, the STACKEDITTO wordmark), the Workspace field, the Extensões field (min 150px each, label stacked over value), and the Projeto and Arquivo menu buttons.
+- **Top bar:** a row of cells divided by vertical sage rules (the brand cell's rule is ink), each padded 14px: brand cell (rail toggle, Lumpy at 26px tall, the LUMPY wordmark), the Workspace field, the Extensões field (min 150px each, label stacked over value), and the Projeto and Arquivo menu buttons.
 - **Rail:** padded 14px 14px 12px, two sections 22px apart. ABERTOS (open notes, capped at 34% of the rail height, collapsible) over WORKSPACE · name (the tree). Each section head is a label with its two-digit count right-aligned, underlined in ink. Rows are 28px with dotted sage rules between them; nested tree levels indent 9px + 9px behind a dotted sage rule.
 - **Note column:** the formatting toolbar (14px below), then the note header form (26px below), then the note. The note header is a three-cell grid (Arquivo 1.4fr, Modificado 1fr, a 176px stamp cell).
 - **Dialogs:** a white sheet up to 640px (94vw on small screens, 90vh tall at most) centered on the scrim with 16px clearance. Form fields inside are a 140px label column beside the value. The Extensões editor sheet takes 90% by 90% with a tree column of at least 200px (22%); the First Steps sheet is 900px wide.

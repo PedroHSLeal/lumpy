@@ -6,7 +6,7 @@
           <Icon width="20" height="20" icon="material-symbols:menu-rounded" />
         </button>
         <img class="lumpy" :src="logo" alt="Lumpy">
-        <span class="wordmark">Stackeditto</span>
+        <span class="wordmark">Lumpy</span>
       </div>
 
       <div class="cell field wide-only">
@@ -165,7 +165,7 @@ let resourceActionData: CustomDirectory | CustomFile | null = null;
 
 // o host: o que as extensões enxergam além de registerHtmlBlock/getModule (a pasta aberta e a nota ativa).
 // O agent harness (playground/agent-harness) depende dele. Caminhos de nota são relativos à pasta, sem o nome dela.
-(globalThis as any).stackedittoHost = {
+(globalThis as any).lumpyHost = {
   get workspace() { return store.$state.originalHandler as FileSystemDirectoryHandle | null; },
   editor: {
     getNotePath: () => fileKey.value.endsWith(".md") ? fileKey.value.split("/").slice(1).join("/") : null,

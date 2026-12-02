@@ -78,10 +78,10 @@ The editor toolbar
 
 Extensions
 
-29. As the author, I want a spec that "Projeto → Extensões" opens the extensions dialog listing the files of `.stackeditto/`, and creates the folder with a starter extension when the workspace has none, so that the extensions entry point survives.
+29. As the author, I want a spec that "Projeto → Extensões" opens the extensions dialog listing the files of `.lumpy/`, and creates the folder with a starter extension when the workspace has none, so that the extensions entry point survives.
 30. As the author, I want a spec that a file picked in the extensions dialog opens in its code editor, and that "Salvar" writes the edit to disk, so that editing extensions in the app survives.
-31. As the author, I want a spec that "Novo Arquivo" and "Nova Pasta" inside the extensions dialog create entries in `.stackeditto/`, so that extension files can be created in the app.
-32. As the author, I want a spec that a workspace whose `.stackeditto/` holds an extension that registers an HTML block shows that block rendered by the extension inside a note, so that HTML blocks survive.
+31. As the author, I want a spec that "Novo Arquivo" and "Nova Pasta" inside the extensions dialog create entries in `.lumpy/`, so that extension files can be created in the app.
+32. As the author, I want a spec that a workspace whose `.lumpy/` holds an extension that registers an HTML block shows that block rendered by the extension inside a note, so that HTML blocks survive.
 33. As the author, I want a spec that a change made inside a rendered HTML block is written to disk, through the extension's `toMarkdown`, when the note is saved, so that block saving survives.
 
 Mobile mode
@@ -99,13 +99,13 @@ Every flow
 - **One browser spec file per flow group**, named with this idea's number: Welcome and opening, topbar and rail, file tree, notes and the open-notes list, saving and discarding, the toolbar, extensions, mobile mode.
 - **Finding elements.** Specs use roles, accessible names and visible text (Portuguese, as the interface shows them). They never use class names, ids or DOM shape. The exceptions are surfaces owned by libraries the rewrite keeps: the ProseMirror editable surface (as the smoke spec already does) and Monaco's text input.
 - **Harness additions:** `open()` accepts a viewport, for mobile mode. A helper writes a file into the vault after the page has opened, for "Recarregar Workspace". The harness keeps waiting on the Welcome screen's `welcome` id as its "app has booted" signal, and idea 003 keeps that id.
-- **Extension fixtures live in one shared test module**, apart from the spec files: the source of the extensions the specs seed into `.stackeditto/`. Idea 003 removes the current extension format with no backward compatibility, so 003 may rewrite this one module into the new format while every spec file stays unchanged.
+- **Extension fixtures live in one shared test module**, apart from the spec files: the source of the extensions the specs seed into `.lumpy/`. Idea 003 removes the current extension format with no backward compatibility, so 003 may rewrite this one module into the new format while every spec file stays unchanged.
 - **Gaps instead of known bugs.** Where a flow is broken today (`docs/code-review.md` lists several), the spec does not pin the broken behaviour. The gap is recorded in the Log with its code-review reference, and the flow is left out or pinned only up to the point where it breaks. Story 15 follows the same rule.
 - **These specs pass from the start.** They characterize existing behaviour, so GOALS' "fails before the change" rule cannot apply. That is intended, and it is recorded in the Log.
 
 ### Seams
 
-1. **The browser**, through `useApp()` and its helpers. Inputs: a seeded vault (notes, other files, `.stackeditto/` extension sources) and a viewport. Outputs: what is on screen (roles, names, text), what was written to disk (`readVaultFile`), and uncaught page errors. This is the only seam. It catches every user-visible flow, and it is the seam idea 003 is judged by.
+1. **The browser**, through `useApp()` and its helpers. Inputs: a seeded vault (notes, other files, `.lumpy/` extension sources) and a viewport. Outputs: what is on screen (roles, names, text), what was written to disk (`readVaultFile`), and uncaught page errors. This is the only seam. It catches every user-visible flow, and it is the seam idea 003 is judged by.
 
 ### Testing Decisions
 

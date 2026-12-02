@@ -13,7 +13,7 @@ web
 
 ## Product Purpose
 
-Stackeditto is a markdown editor that opens a real local folder (the **workspace**) straight from the browser, with the File System Access API. It edits **notes** (markdown files) in place and runs the user's own **extensions** (scripts kept in the workspace's `.stackeditto` folder). Success means a user can keep their daily notes in it at work, as they would in Obsidian, and bend it to their needs with their own code.
+Lumpy is a markdown editor that opens a real local folder (the **workspace**) straight from the browser, with the File System Access API. It edits **notes** (markdown files) in place and runs the user's own **extensions** (scripts kept in the workspace's `.lumpy` folder). Success means a user can keep their daily notes in it at work, as they would in Obsidian, and bend it to their needs with their own code.
 
 ## Positioning
 
@@ -21,9 +21,9 @@ A **hackable notebook**. The extension system is the point: notes can hold live 
 
 ## Operating Context
 
-- Runs in Chromium-based browsers (File System Access API). It is deployed to GitHub Pages under `/stackeditto/`.
+- Runs in Chromium-based browsers (File System Access API). It is deployed to GitHub Pages under `/lumpy/`.
 - The user picks a workspace folder, browses it in a file tree, opens notes into a list of open files, and edits markdown in a rich (ProseMirror) editor. Other file types open in a code editor (Monaco).
-- Extensions are edited inside the app, in an editor dialog for the `.stackeditto` folder.
+- Extensions are edited inside the app, in an editor dialog for the `.lumpy` folder.
 - A Welcome screen offers opening a workspace, a guided tour (on a built-in sample workspace), and a "first steps" document.
 - Below 560px wide the app is in "mobile" mode, where extensions are unavailable.
 
@@ -37,7 +37,7 @@ A **hackable notebook**. The extension system is the point: notes can hold live 
 
 ## Brand Commitments
 
-- **Name:** Stackeditto.
+- **Name:** Lumpy.
 - **Mascot:** Lumpy, the ghost (`src/assets/Phantom.svg`, a black line drawing with one red mark), shown with the name "Lumpy" on the Welcome screen. Lumpy must survive any redesign.
 - Not binding (free to change): the rotating jokes, the pastel palette, the Portuguese UI copy.
 

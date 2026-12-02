@@ -1,5 +1,5 @@
 ---
-name: Stackeditto
+name: Lumpy
 description: A browser-only markdown workbench with a pastel, monospace face and a friendly ghost for a mascot.
 colors:
   thistle: "#cdb4db"
@@ -143,13 +143,13 @@ components:
     backgroundColor: "{colors.uranian-blue}"
 ---
 
-# Design System: Stackeditto
+# Design System: Lumpy
 
 ## Overview
 
 **Creative North Star: "The Friendly Ghost"**
 
-Stackeditto is a markdown workbench that refuses to feel corporate. A small black-outlined ghost (Lumpy, `src/assets/Phantom.svg`) greets you on the Welcome screen, a joke rises into view every few seconds, and the whole interface is set in one monospace face, JetBrains Mono, so the chrome reads like the notes it holds. The palette is five pastel candies from one coherent set: Thistle, Carnation Pink, Fairy Tale, Light Sky Blue and Uranian Blue (`docs/pallete.md`). Thistle is the voice of the chrome, and the two blues build the sidebar in tonal layers.
+Lumpy is a markdown workbench that refuses to feel corporate. A small black-outlined ghost (Lumpy, `src/assets/Phantom.svg`) greets you on the Welcome screen, a joke rises into view every few seconds, and the whole interface is set in one monospace face, JetBrains Mono, so the chrome reads like the notes it holds. The palette is five pastel candies from one coherent set: Thistle, Carnation Pink, Fairy Tale, Light Sky Blue and Uranian Blue (`docs/pallete.md`). Thistle is the voice of the chrome, and the two blues build the sidebar in tonal layers.
 
 The ghost's attitude sets the rules. It is soft but not vague: controls are small, tightly spaced and gently rounded (4px), and their state changes are quick color shifts, never shadows. Playfulness is allowed in small moments: the joke's "elevator" ride, the dropdown sliding up into place, the disclosure arrow turning. Every one of those moments must respect `prefers-reduced-motion`. Density is high, as in a tool: 20px buttons, 21px rows, a 32px top bar. The editor gets every remaining pixel.
 

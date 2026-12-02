@@ -1,4 +1,4 @@
-# Stackeditto playground
+# Lumpy playground
 
 com o playground, voce pode criar ambientes isolados pra testar funcoes especificas do projeto
 

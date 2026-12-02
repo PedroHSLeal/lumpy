@@ -1,4 +1,4 @@
-# Stackeditto
+# Lumpy
 
 A browser-only markdown editor that works directly on a folder of local files, extended by user-written scripts.
 
@@ -33,7 +33,7 @@ _Avoid_: Editor (alone), viewer
 ### Extensions
 
 **Extension**:
-A script that adds to or changes the interface through its own host. Built-in ones ship with the app; the user's own live in the workspace's `.stackeditto` folder.
+A script that adds to or changes the interface through its own host. Built-in ones ship with the app; the user's own live in the workspace's `.lumpy` folder.
 _Avoid_: Plugin, untrusted code (as a name for the thing)
 
 **Built-in extension**:

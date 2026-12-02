@@ -8,7 +8,7 @@ type RegisterHtmlBlockEntry = {
 declare function registerHtmlBlock(entry: RegisterHtmlBlockEntry);
 
 // a pasta aberta e a nota ativa (null sem pasta aberta / sem nota .md ativa); caminhos relativos à pasta
-declare var stackedittoHost: {
+declare var lumpyHost: {
   readonly workspace: FileSystemDirectoryHandle | null,
   editor: {
     getNotePath(): string | null,

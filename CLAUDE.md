@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-**Stackeditto** (package name `stack-and-ditto`) — a browser-only, Obsidian-inspired markdown editor built with Vue 3 + Vite + TypeScript. There is no backend: the user picks a local folder with the File System Access API and the app reads/writes it directly. Deployed to GitHub Pages under base `/stackeditto/`.
+**Lumpy** (package name `stack-and-ditto`) — a browser-only, Obsidian-inspired markdown editor built with Vue 3 + Vite + TypeScript. There is no backend: the user picks a local folder with the File System Access API and the app reads/writes it directly. Deployed to GitHub Pages under base `/lumpy/`.
 
 `README.md` (Portuguese) is the roadmap/changelog of intent — it lists what is done and planned per version (v0.1, v0.2, study backlog). UI strings and many comments are Portuguese; code identifiers are English. Keep that split when adding features.
 
@@ -42,12 +42,12 @@ There is no lint script; `prettier` is installed but unconfigured. `.editorconfi
 Everything downstream speaks only the native handle interface, so a new backend just has to fake those handles convincingly. `src/services/file-system/utils/index.ts` (`useFileSystemManipulation()`) is backend-agnostic and holds *all* CRUD, path lookup and tree building:
 
 - `getFiles()` walks a directory handle into a `CustomDirectory` tree, skipping `EXCLUDED_DIRECTORIES` (`.git`, `.obsidian`), and decorates each native `File` with `handle`, `directoryHandle`, `webkitRelativePath`, `extensionFile` getters via `Object.defineProperties` — that is what makes a `CustomFile` (`src/models/file-system.ts`).
-- `populateDirectory()` splits the `.stackeditto` extension folder out of the tree into a separate `applicationDirectory`.
+- `populateDirectory()` splits the `.lumpy` extension folder out of the tree into a separate `applicationDirectory`.
 - `findFileHandler` / `findDirectoryHandler` resolve `webkitRelativePath` strings back to tree nodes; paths are `rootName/a/b.md` and lookups strip the first segment.
 
 ### State
 
-Pinia (`src/store/file-system.ts`) holds only three things: `originalHandler` (root handle, typed `unknown` — call sites cast `as any`), `directory` (the tree) and `configDirectory` (the `.stackeditto` tree).
+Pinia (`src/store/file-system.ts`) holds only three things: `originalHandler` (root handle, typed `unknown` — call sites cast `as any`), `directory` (the tree) and `configDirectory` (the `.lumpy` tree).
 
 Everything else that must be shared is a **module-level `shallowRef`/object inside a `useXxx()` factory** — see `services/opened-files` (unsaved-edit cache keyed by relative path) and `untrusted-code-extensions/registry/html-blocks.ts`. Follow that pattern: state declared *inside* the factory body is per-caller and silently breaks cross-component sharing (`untrusted-code-extensions/modules.ts` is the broken counter-example).
 
@@ -67,7 +67,7 @@ Monaco workers are wired in `src/monaco/workers.ts` (imported for side effects b
 
 ### Extension system ("untrusted code")
 
-Per-workspace folder `.stackeditto/` (constant `EXTENSION_STRUCTURE.EXTENSION_FOLDER`), seeded with `index.js` from `src/templates/imports-template.js`. On workspace open, `App.vue:executeUntrustedScripts()`:
+Per-workspace folder `.lumpy/` (constant `EXTENSION_STRUCTURE.EXTENSION_FOLDER`), seeded with `index.js` from `src/templates/imports-template.js`. On workspace open, `App.vue:executeUntrustedScripts()`:
 
 - `.js` files → `scripts.ts`: comments stripped by regex, then `new Function("return async function(registerHtmlBlock, getModule) { ... }")` invoked with the registry and module getter.
 - `.mjs` files → `modules.ts`: wrapped in blob URLs so extension code can `await import()` them.
@@ -138,6 +138,6 @@ Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root, created lazily. 
 ## Things to know before changing code
 
 - **`docs/code-review.md` is an audit of known bugs and smells (dated 2026-08-25) with file:line references.** Read the relevant entry before "fixing" surprising behavior or writing a regression test — several high-severity items (in-memory `get*Handle` inverted `create` semantics, swapped args in `registerUntrustedModules`, unsaved-content loss on file switch, missing `history()` plugin, nested-delete targeting the root handle) are documented there and may still be open.
-- Branding is inconsistent by accident, not by design: package `stack-and-ditto`, Vite base and extension folder `stackeditto`/`.stackeditto`, DOM mount id `#stackedit`, attribute namespace `stack-and-ditto`. Match whatever the surrounding code uses rather than normalizing.
+- Branding is inconsistent by accident, not by design: package `stack-and-ditto`, Vite base and extension folder `lumpy`/`.lumpy`, DOM mount id `#stackedit`, attribute namespace `stack-and-ditto`. Match whatever the surrounding code uses rather than normalizing.
 - Styling is almost entirely inline `style` attributes with a few CSS variables (`--primary`, `--secondary`, `--terciary`) from `src/main.scss`; `docs/pallete.md` holds the palette in every format.
 - Composables are plain factory functions returning an object of functions (no `ref` arguments, no Vue lifecycle inside); keep new services in that shape.

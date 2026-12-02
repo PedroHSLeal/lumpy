@@ -15,7 +15,7 @@ export default defineConfig((env: ConfigEnv) => {
   ]
 
   let baseConfig: UserConfig = {
-    base: "/stackeditto/",
+    base: "/lumpy/",
     resolve: {
       alias: {
         "~": fileURLToPath(new URL('./node_modules', import.meta.url)),

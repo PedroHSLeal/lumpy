@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-01T21:40:18+00:00",
-  "title": "Design System: Stackeditto",
+  "title": "Design System: Lumpy",
   "extensions": {
     "colorMeta": {
       "thistle": {
@@ -467,7 +467,7 @@
   ],
   "narrative": {
     "northStar": "The Friendly Ghost",
-    "overview": "Stackeditto is a markdown workbench that refuses to feel corporate. A small black-outlined ghost (Lumpy, `src/assets/Phantom.svg`) greets you on the Welcome screen, a joke rises into view every few seconds, and the whole interface is set in one monospace face, JetBrains Mono, so the chrome reads like the notes it holds. The palette is five pastel candies from one coherent set: Thistle, Carnation Pink, Fairy Tale, Light Sky Blue and Uranian Blue (`docs/pallete.md`). Thistle is the voice of the chrome, and the two blues build the sidebar in tonal layers.\n\nThe ghost's attitude sets the rules. It is soft but not vague: controls are small, tightly spaced and gently rounded (4px), and their state changes are quick color shifts, never shadows. Playfulness is allowed in small moments: the joke's \"elevator\" ride, the dropdown sliding up into place, the disclosure arrow turning. Every one of those moments must respect `prefers-reduced-motion`. Density is high, as in a tool: 20px buttons, 21px rows, a 32px top bar. The editor gets every remaining pixel.\n\nThe app is flat by rule. Depth is told by stacking pastel planes (Uranian Blue sidebar → Light Sky Blue panel → Uranian Blue active row) and by the single 30% black overlay behind dialogs. Nothing casts a shadow.",
+    "overview": "Lumpy is a markdown workbench that refuses to feel corporate. A small black-outlined ghost (Lumpy, `src/assets/Phantom.svg`) greets you on the Welcome screen, a joke rises into view every few seconds, and the whole interface is set in one monospace face, JetBrains Mono, so the chrome reads like the notes it holds. The palette is five pastel candies from one coherent set: Thistle, Carnation Pink, Fairy Tale, Light Sky Blue and Uranian Blue (`docs/pallete.md`). Thistle is the voice of the chrome, and the two blues build the sidebar in tonal layers.\n\nThe ghost's attitude sets the rules. It is soft but not vague: controls are small, tightly spaced and gently rounded (4px), and their state changes are quick color shifts, never shadows. Playfulness is allowed in small moments: the joke's \"elevator\" ride, the dropdown sliding up into place, the disclosure arrow turning. Every one of those moments must respect `prefers-reduced-motion`. Density is high, as in a tool: 20px buttons, 21px rows, a 32px top bar. The editor gets every remaining pixel.\n\nThe app is flat by rule. Depth is told by stacking pastel planes (Uranian Blue sidebar → Light Sky Blue panel → Uranian Blue active row) and by the single 30% black overlay behind dialogs. Nothing casts a shadow.",
     "keyCharacteristics": [
       "One monospace family for everything: chrome, editor, dialogs and the tour.",
       "Five pastel colors with fixed jobs. Black ink carries text, outlines and every \"this is active\" mark.",

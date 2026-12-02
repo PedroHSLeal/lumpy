@@ -2,10 +2,10 @@
   <div id="welcome">
     <article class="sheet">
       <header id="mascot" class="sheet-head">
-        <img :src="logo" alt="Lumpy, o fantasma do Stackeditto">
+        <img :src="logo" alt="Lumpy, o fantasma">
         <div>
           <h1>Lumpy</h1>
-          <p class="tagline">Stackeditto · notas em markdown numa pasta sua</p>
+          <p class="tagline">Lumpy · notas em markdown numa pasta sua</p>
         </div>
       </header>
 

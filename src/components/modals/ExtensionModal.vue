@@ -3,7 +3,7 @@
     <div class="dialog extension-dialog" role="dialog" aria-modal="true" aria-label="Extensões">
       <div class="dialog-head">
         <h2>Extensões</h2>
-        <span class="value folder">.stackeditto/</span>
+        <span class="value folder">.lumpy/</span>
         <div class="head-actions">
           <button @click="emits('onNewResource', ModalOperation.DIRECTORY)">Nova Pasta</button>
           <button @click="emits('onNewResource', ModalOperation.FILE)">Novo Arquivo</button>

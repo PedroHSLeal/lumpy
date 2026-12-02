@@ -147,7 +147,7 @@ The watcher pushes `false` for every directory on **every** change of `props.dir
    - `isInputValid` computed actually means *invalid* (`RenameResourceModal.vue:34`, `NewFileOrDirectoryModal.vue:40`) — `:disabled="isInputValid"` reads backwards.
    - `calcuteCountOfFilesAndDirectories` — typo, and it's needlessly `async`.
    - `populateDirectory` in utils actually *removes* the extension dir; local var `stackeditoDirectoryIndex` typo.
-   - Project is named `stack-and-ditto` in package.json but branded `stackeditto`/`.stackeditto`/`stack-and-ditto` (namespace, base path) inconsistently.
+   - Project is named `stack-and-ditto` in package.json but branded `lumpy`/`.lumpy`/`stack-and-ditto` (namespace, base path) inconsistently.
 6. **Weak typing / `as any` erasure**: `store.originalHandler` is `unknown` and cast with `as any` at every use (`App.vue:142,183,357`); `getUntrustedHtmlBlock` declares a non-nullable return but returns `undefined` (`registry/html-blocks.ts:25`); in-memory FS handles are big `as FileSystemDirectoryHandle` object literals. `file-system/index.ts` overloads end in `... | undefined` forcing `!` on callers even for the default implementation.
 7. **Duplicated `PATTERN` regex** for name validation in both resource modals; no shared validation; it accepts `..`-ish names? (it accepts dots, so `..` passes — names like `..` could be problematic, though FSA handles them literally).
 8. **Inline styles as styling strategy** — nearly every component carries long inline `style` strings instead of classes; modal widths are hardcoded (900px) and won't fit small screens.

@@ -1,6 +1,6 @@
 # Primeiros passos
 
-O Stackeditto é um editor de markdown que roda inteiro no navegador. Você escolhe uma pasta do seu computador e ela vira o seu **workspace**: o app lê e grava os arquivos dessa pasta diretamente, sem servidor, sem conta e sem upload.
+O Lumpy é um editor de markdown que roda inteiro no navegador. Você escolhe uma pasta do seu computador e ela vira o seu **workspace**: o app lê e grava os arquivos dessa pasta diretamente, sem servidor, sem conta e sem upload.
 
 > Use Chrome, Edge ou outro navegador baseado em Chromium. Firefox e Safari não permitem que páginas abram pastas locais.
 
@@ -74,13 +74,13 @@ Excluir sempre pede confirmação antes de apagar do disco.
 
 ## 7. Extensões
 
-Cada workspace pode ter extensões em JavaScript, guardadas na pasta oculta `.stackeditto` dentro dele. Uma extensão registra uma **tag HTML personalizada**, e o editor desenha essa tag dentro das suas notas usando o código da extensão.
+Cada workspace pode ter extensões em JavaScript, guardadas na pasta oculta `.lumpy` dentro dele. Uma extensão registra uma **tag HTML personalizada**, e o editor desenha essa tag dentro das suas notas usando o código da extensão.
 
 ![Extensões](gifs/07-extensoes.gif)
 
 **Projeto → Extensoes** abre o gerenciador, com os arquivos da extensão e um editor de código. Depois de editar, clique em **Salvar** (ou `Ctrl+S`) e o workspace recarrega com a extensão atualizada. Na primeira vez, o app cria a pasta e um arquivo de exemplo.
 
-Exemplo de extensão, em `.stackeditto/index.js`:
+Exemplo de extensão, em `.lumpy/index.js`:
 
 ```js
 registerHtmlBlock({

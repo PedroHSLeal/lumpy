@@ -6,5 +6,5 @@ export const EXTENSION_STRUCTURE = {
     content: importsTemplate
   },
   CONFIGS__JSON: "configs.json",
-  EXTENSION_FOLDER: ".stackeditto"
+  EXTENSION_FOLDER: ".lumpy"
 };

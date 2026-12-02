@@ -3,13 +3,13 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, renameSync, rmSync } from "node:fs";
 import path from "node:path";
 
-export const URL = "http://localhost:5199/stackeditto/";
+export const URL = "http://localhost:5199/lumpy/";
 export const W = 1100, H = 640;
 
 // Conteúdo do vault de exemplo: semeado no OPFS (um diretório real do navegador),
 // devolvido pelo stub de showDirectoryPicker — o seletor nativo do SO não aparece em vídeo.
 export const VAULT = {
-  "README.md": "# Meu vault\n\nEste é um **vault de exemplo** aberto no Stackeditto.\n\n- Notas ficam na pasta notas\n- O diário fica na pasta diario\n",
+  "README.md": "# Meu vault\n\nEste é um **vault de exemplo** aberto no Lumpy.\n\n- Notas ficam na pasta notas\n- O diário fica na pasta diario\n",
   "notas/ideias.md": "# Ideias\n\n> Escrever é pensar duas vezes.\n\n1. Editor markdown no navegador\n2. Extensões em JavaScript\n3. Sem servidor\n\n| recurso | status |\n| --- | --- |\n| tabelas | ok |\n| listas | ok |\n",
   "notas/reuniao.md": "# Reunião de segunda\n\n- [ ] revisar o roadmap\n- [ ] testar extensões\n\n```js\nconsole.log(\"olá\")\n```\n",
   "diario/2026-11-16.md": "# 16/11/2026\n\nHoje gravei os GIFs do guia.\n",

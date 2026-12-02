@@ -5,7 +5,7 @@ date: 2026-12-02
 
 # The interface is plain DOM, built from its own extension API, rewritten in one go
 
-Stackeditto's point is that users bend it with their own extensions (PRODUCT.md: "a hackable notebook"). Under Vue, though, extensions could only add HTML blocks: Vue owns the DOM it renders, and a component takes outside content only where it declared a slot. We are replacing Vue with plain DOM: a single `el()` helper, light-DOM rendering, and a few `lmp-*` custom elements that form a component kit the app shares with extensions. Every part of the interface (the file tree, the open notes, the topbar items, the file views) is a built-in extension, registered through the same kind of host that user extensions get. Whatever the app does, an extension can also do, override or remove. Every registration is undone when its extension unloads, which is what makes hot reload work.
+Lumpy's point is that users bend it with their own extensions (PRODUCT.md: "a hackable notebook"). Under Vue, though, extensions could only add HTML blocks: Vue owns the DOM it renders, and a component takes outside content only where it declared a slot. We are replacing Vue with plain DOM: a single `el()` helper, light-DOM rendering, and a few `lmp-*` custom elements that form a component kit the app shares with extensions. Every part of the interface (the file tree, the open notes, the topbar items, the file views) is a built-in extension, registered through the same kind of host that user extensions get. Whatever the app does, an extension can also do, override or remove. Every registration is undone when its extension unloads, which is what makes hot reload work.
 
 ## Considered options
 
@@ -19,5 +19,5 @@ Stackeditto's point is that users bend it with their own extensions (PRODUCT.md:
 - Extensions mount interface through `mount(container, ctx) => dispose`, not through custom elements of their own. `customElements.define` can't be undone, so an extension that defines its own elements needs a page reload to change them.
 - Editing built-in DOM directly works but is unsupported: the part's next redraw may undo it.
 - When editor registrations change, the editor state is rebuilt from the note's markdown, and undo history is lost.
-- There is no backward compatibility. The function-body extension format, `getModule` and the global `stackedittoHost` are removed, and the agent harness and the infinite canvas are ported to ES-module extensions.
+- There is no backward compatibility. The function-body extension format, `getModule` and the global `lumpyHost` are removed, and the agent harness and the infinite canvas are ported to ES-module extensions.
 - Extensions stay unsandboxed, with full page privileges.

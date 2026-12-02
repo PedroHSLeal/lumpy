@@ -7,7 +7,7 @@ related_targets: ["src/components/Welcome.vue","src/components/Workspace.vue"]
 
 # App shell (workspace, editor, dialogs, Welcome)
 
-Scope: the whole Stackeditto app UI in `src/` (top bar, side rail, editor column, formatting toolbar, menus, context menu, every dialog, the Welcome screen, the tour popover). Mode: **Operate**. Built code-led on branch `design/redesign`; the previous world is archived in `docs/design/baseline-friendly-ghost/`.
+Scope: the whole Lumpy app UI in `src/` (top bar, side rail, editor column, formatting toolbar, menus, context menu, every dialog, the Welcome screen, the tour popover). Mode: **Operate**. Built code-led on branch `design/redesign`; the previous world is archived in `docs/design/baseline-friendly-ghost/`.
 
 Audience and job: the author and people like them, keeping daily notes at work on a locked-down machine. They open a folder, switch between open notes, write, save, and manage files and extensions. Function, copy language (Portuguese) and every existing flow stay; only the visual world is replaced.
 
@@ -21,7 +21,7 @@ OWN-WORLD: Pale form-green paper (#eef2e8) behind white form fields; navy-ink te
 
 STORY: At a glance the user knows which notes are open, which one is active, and whether it is saved; they write in the central column and trust the stamp.
 
-FIRST VIEWPORT: 52px form-header top bar (brand cell with Lumpy and STACKEDITTO | Workspace field | Extensões field | Projeto and Arquivo menus) over a double rule. 312px white rail: ABERTOS as numbered rows with sizes, then WORKSPACE tree rows with dotted rules and right-aligned dates. Centre: an 820px column with the joined-square formatting toolbar, the note's header form (Arquivo | Modificado | stamp box), the title in Public Sans 800 at 38px, body at 17px/1.65, and extension blocks as "Anexo NN · tag" panels. Primary action: the stamp box, which saves when it reads NÃO SALVO. Signature move: saving lands a violet SALVO stamp with the date and time, rotated -7°, with one short press motion (none under reduced motion).
+FIRST VIEWPORT: 52px form-header top bar (brand cell with Lumpy and LUMPY | Workspace field | Extensões field | Projeto and Arquivo menus) over a double rule. 312px white rail: ABERTOS as numbered rows with sizes, then WORKSPACE tree rows with dotted rules and right-aligned dates. Centre: an 820px column with the joined-square formatting toolbar, the note's header form (Arquivo | Modificado | stamp box), the title in Public Sans 800 at 38px, body at 17px/1.65, and extension blocks as "Anexo NN · tag" panels. Primary action: the stamp box, which saves when it reads NÃO SALVO. Signature move: saving lands a violet SALVO stamp with the date and time, rotated -7°, with one short press motion (none under reduced motion).
 
 FORM: grounded candidate 6 of 7 (Repartição: Brazilian public-office forms, carbon copies and rubber stamps), seed:b57908c3d10b6c7d. Chosen sketch: `.impeccable/mocks/decision/r1-assigned.html`.
 

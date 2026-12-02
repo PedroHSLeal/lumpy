@@ -47,7 +47,7 @@ export function useApp() {
       const errors = [];
       page.on("pageerror", e => errors.push(e.message));
       const { port } = server.httpServer.address();
-      await page.goto(`http://localhost:${port}/stackeditto/`);
+      await page.goto(`http://localhost:${port}/lumpy/`);
       await page.waitForSelector("#welcome");
       return { page, errors, close: () => ctx.close() };
     },

@@ -24,7 +24,7 @@ Change the interface's source from Vue to plain HTML/CSS/JS, so that users can r
 
 ### Problem Statement
 
-Stackeditto's promise is a hackable notebook: notes in a plain folder, bent to your needs with your own JavaScript. Today extensions can only do one thing, which is render HTML blocks inside notes. Everything else is Vue components wired together in one root component: the file tree, the open-notes list, the topbar, the menus, the dialogs, the editors. An extension can't add a button, a panel, a command, a menu entry, a style or a file view, and it can't replace or hide a part it dislikes. It can only reach into Vue's DOM and hope the next render doesn't undo the change. The agent harness had to rebuild the app's modal by hand to look native.
+Lumpy's promise is a hackable notebook: notes in a plain folder, bent to your needs with your own JavaScript. Today extensions can only do one thing, which is render HTML blocks inside notes. Everything else is Vue components wired together in one root component: the file tree, the open-notes list, the topbar, the menus, the dialogs, the editors. An extension can't add a button, a panel, a command, a menu entry, a style or a file view, and it can't replace or hide a part it dislikes. It can only reach into Vue's DOM and hope the next render doesn't undo the change. The agent harness had to rebuild the app's modal by hand to look native.
 
 Extensions are also static. They run once when the workspace opens, so trying a change means reopening the workspace. One extension that throws can break the page. A block whose extension is missing or broken is saved back as an empty tag, which erases the block's content (code review §1.9). And an extension is the body of a function with comments stripped by a regex, not a real module, so it can't import its own helper files.
 
@@ -68,7 +68,7 @@ Overriding and removing built-in parts
 23. As a user, I want to hide a built-in part from my extension, and have it reappear when my extension unloads, so that I can declutter the interface without permanent changes.
 24. As a user, I want to turn off a built-in extension in the manager, so that I can remove parts of the interface I don't use.
 25. As a user, I want the extensions manager itself to stay on, so that I can always undo what I turned off.
-26. As a user, I want my on/off choices saved in the workspace's `.stackeditto/extensions.json`, so that they travel with my folder and its git history.
+26. As a user, I want my on/off choices saved in the workspace's `.lumpy/extensions.json`, so that they travel with my folder and its git history.
 
 Real time
 
@@ -92,16 +92,16 @@ The extensions manager
 
 39. As a user, I want the extensions dialog to list built-in and user extensions with their name, description, status ("carregada" or "erro" with the message), an on/off toggle and a reload button, so that I can manage them in one place.
 40. As a user, I want built-in extensions listed but not editable, so that I can see and turn off what the app is made of.
-41. As a user, I want to keep editing `.stackeditto/` files in the dialog as before, so that writing extensions still happens in the app.
+41. As a user, I want to keep editing `.lumpy/` files in the dialog as before, so that writing extensions still happens in the app.
 
 Extension format
 
 42. As an extension author, I want an extension to be an ES module whose default export receives the host and may be async, so that I write normal modern JavaScript.
-43. As an extension author, I want a `.js` file directly in `.stackeditto/` to be one extension, and a folder directly in `.stackeditto/` with an `index.js` to be one extension, so that I can split a large extension into files.
-44. As an extension author, I want my extension's relative imports to load the matching files from `.stackeditto/`, and absolute URL imports to load as usual, so that I can organise code and use libraries from a CDN.
+43. As an extension author, I want a `.js` file directly in `.lumpy/` to be one extension, and a folder directly in `.lumpy/` with an `index.js` to be one extension, so that I can split a large extension into files.
+44. As an extension author, I want my extension's relative imports to load the matching files from `.lumpy/`, and absolute URL imports to load as usual, so that I can organise code and use libraries from a CDN.
 45. As an extension author, I want files that are not extension entries (helpers, `.json`, `.md`) never to run on their own, so that helper files don't execute twice or by accident.
 46. As an extension author, I want to give my extension a display name and description through an optional `meta` export, so that it reads well in the manager.
-47. As a user creating `.stackeditto/` for the first time, I want a starter extension in the new format, so that I have a working example to change.
+47. As a user creating `.lumpy/` for the first time, I want a starter extension in the new format, so that I have a working example to change.
 
 Services
 
@@ -130,19 +130,19 @@ The existing extensions
 
 - **Boot.** Replaces the Vue mount. It creates the stores, the extension runtime and the interface shell, defines the component kit, loads the built-in extensions, and loads the user extensions once a workspace opens.
 - **Stores.** Plain objects that fire named events, replacing Pinia, the opened-files cache and the note-status state. There are three:
-  - the workspace: root handle, tree, `.stackeditto` tree;
+  - the workspace: root handle, tree, `.lumpy` tree;
   - notes: open notes, active note, unsaved edits, save time and errors;
   - extensions: the list, each one's status and error, and which are turned off.
   The events are: `workspace-opened`, `tree-changed`, `note-opened`, `note-changed`, `note-saved`, `note-closed`, `extension-loaded`, `extension-unloaded`.
 - **Extension runtime.** Discovers, loads, unloads, reloads, enables and disables extensions. It creates one host per extension, keeps a ledger of everything each extension registered so that unloading undoes it, contains errors, resolves services, and reads and writes `extensions.json`.
-- **ESM loader.** Turns an extension's entry file plus its sibling files into a module. Relative import specifiers are rewritten, recursively, to blob URLs of the matching `.stackeditto` files. Absolute URLs are left alone. Each file is evaluated once per load, circular imports work, a reload creates fresh URLs so the new code always wins, and an unload revokes its URLs. It is proven first in a playground spike (see Further Notes).
+- **ESM loader.** Turns an extension's entry file plus its sibling files into a module. Relative import specifiers are rewritten, recursively, to blob URLs of the matching `.lumpy` files. Absolute URLs are left alone. Each file is evaluated once per load, circular imports work, a reload creates fresh URLs so the new code always wins, and an unload revokes its URLs. It is proven first in a playground spike (see Further Notes).
 - **Interface shell.** Lays out the fixed regions: `topbar`, `rail`, `note-header`, `editor-toolbar`, `status` (new), plus the editor area that shows the active file's file view, the modal layer and the Welcome screen. It keeps the redesign's look and the Welcome screen's `welcome` id.
 - **Component kit.** A small set of `lmp-*` custom elements, defined once by the app and never redefined: icon (using the icon collections kept in the project), button, modal, menu, field, plus whatever parity needs. The `lmp-` prefix is reserved for the app.
 - **`el()`.** The single DOM helper. It builds an element with classes, attributes, listeners, text and children. There is no templating, no reactivity and no keyed-list helper. Views redraw in full and keep their own view state.
 - **Editor composition.** Assembles the ProseMirror schema, the markdown parse and serialize handlers, input rules, keymaps and plugins from the built-in editor registration plus every extension's. Any change to the set rebuilds the editor: the open note is serialized to markdown (unsaved edits included), the editor state is rebuilt, the note is parsed again, and the cursor is restored. Undo history is lost.
 - **HTML blocks.** The block node keeps the block's raw markdown (tag, attributes, content) as parsed. Saving uses the extension's `toMarkdown` result only when it ran successfully, and otherwise writes the raw text byte for byte. Without a working extension, the node view draws an error container: the tag, the reason ("a extensão falhou — …" or "nenhuma extensão registra …") and the raw content collapsed underneath. This replaces the current placeholder-and-DOM-scrape save path, so the schema, both markdown converters, the save serializer and the node view all change together (see CLAUDE.md).
 - **Host types.** One declaration file for the whole host, injected into Monaco as an extra library. It replaces the current one.
-- **Starter extension.** Seeded into a new `.stackeditto/` in the new format.
+- **Starter extension.** Seeded into a new `.lumpy/` in the new format.
 
 **Host contract.** The surface below is the API contract.
 
@@ -180,7 +180,7 @@ The existing extensions
 Built-ins load before user extensions, so a user's registration with the same id stacks on top. Every built-in can be turned off except the extensions manager.
 
 **Discovery and lifecycle.**
-- An extension is a `.js` file directly in `.stackeditto/`, whose id is its file name, or a folder directly in `.stackeditto/` with an `index.js`, whose id is the folder name. Nothing else runs on its own. The `.js`/`.mjs` split, `getModule`, the comment-stripping function-body format and the global `stackedittoHost` are removed, with no backward compatibility.
+- An extension is a `.js` file directly in `.lumpy/`, whose id is its file name, or a folder directly in `.lumpy/` with an `index.js`, whose id is the folder name. Nothing else runs on its own. The `.js`/`.mjs` split, `getModule`, the comment-stripping function-body format and the global `lumpyHost` are removed, with no backward compatibility.
 - An extension module's default export receives its host and may be async. An optional `meta` export gives `{ name, description }`.
 - Saving a file in the manager reloads the extension that owns it (the file itself if it's a top-level file, otherwise the folder it sits in). "Recarregar extensões" and "Recarregar Workspace" reload everything and discover extensions again. Folders are not watched.
 - Unloading runs in reverse load order. Users of a service are unloaded before its provider.
@@ -209,7 +209,7 @@ Built-ins load before user extensions, so a user's registration with the same id
 ### Seams
 
 1. **The browser**, through `useApp()` and its helpers. This is the only seam.
-   - **Inputs:** a seeded vault, including extension sources in `.stackeditto/`, and a viewport.
+   - **Inputs:** a seeded vault, including extension sources in `.lumpy/`, and a viewport.
    - **Outputs:** what is on screen (views in regions, the manager's statuses and errors, block error containers), what was written to disk (notes, `extensions.json`), and uncaught page errors.
    - **What it catches:** registrations, stacking and restoring, hiding, unloading, error containment, services and missing providers, hot reload through the manager, enable/disable and its persistence, multi-file extensions with relative imports (which exercises the loader for real), editor rebuilds, block preservation, and mobile mode.
 
