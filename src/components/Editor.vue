@@ -62,8 +62,15 @@ watch(() => props.value, updateFile, { immediate: true });
 
 /* o Monaco precisa de uma altura de verdade dentro da coluna */
 .code-body {
+  position: relative;
   flex: 1 1 auto;
   min-height: 480px;
   border: 1px solid var(--ink);
+}
+
+/* "height: 100%" não resolve contra um min-height: o editor de dentro ocupa a caixa por posição */
+.code-body > :deep(div) {
+  position: absolute;
+  inset: 0;
 }
 </style>
