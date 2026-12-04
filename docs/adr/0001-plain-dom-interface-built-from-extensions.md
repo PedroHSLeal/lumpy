@@ -20,4 +20,4 @@ Lumpy's point is that users bend it with their own extensions (PRODUCT.md: "a ha
 - Editing built-in DOM directly works but is unsupported: the part's next redraw may undo it.
 - When editor registrations change, the editor state is rebuilt from the note's markdown, and undo history is lost.
 - There is no backward compatibility. The function-body extension format, `getModule` and the global `lumpyHost` are removed, and the agent harness and the infinite canvas are ported to ES-module extensions.
-- Extensions stay unsandboxed, with full page privileges.
+- Extensions stay unsandboxed, with full page privileges. Superseded by ADR 0002: user extensions can opt into a sandbox.

@@ -30,7 +30,7 @@ A **hackable notebook**. The extension system is the point: notes can hold live 
 ## Capabilities and Constraints
 
 - Browser-only. There is no backend; all reads and writes go to the user's chosen folder.
-- Extensions are **not sandboxed**: they run with full page privileges in a page that can write the workspace.
+- Extensions run with **full page privileges**, in a page that can write the workspace, unless the user puts them in a sandbox (ADR 0002).
 - Notes are plain markdown, so they stay readable outside the app. Extension blocks are custom HTML tags in the markdown.
 - The UI copy is currently in Portuguese and the code identifiers are in English. Interface language is not a binding brand commitment.
 - Open: the interface language for people beyond the author; support for browsers without the File System Access API.

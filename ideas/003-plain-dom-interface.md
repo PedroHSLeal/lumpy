@@ -34,7 +34,9 @@ The interface is rebuilt in plain DOM (ADR 0001). The app gives every extension 
 
 Extensions become ES modules that can import their own sibling files. Saving one in the app reloads it in place: its views, commands, styles and blocks are swapped live, and blocks already on screen are re-rendered with their current content. A new **extensions manager** lists built-in and user extensions with an on/off toggle, a status and a reload button. A failing extension is unloaded alone, and its error shows in the manager. A block whose extension is missing or broken shows an error container and keeps its original text on save. Extensions can share **services** with each other, and a service's users are reloaded when it changes.
 
-Apart from that, the app behaves exactly as before. The rewrite adds nothing a user would notice except the extension model, the status bar and the manager.
+Any user extension can also run in a **sandbox**, if the user chooses (ADR 0002). A sandboxed extension can't reach the workspace, the user's secrets, the interface or the network except through **permissions** the user approved, and it is killed if it stops responding. It draws in **boxes**, isolated areas the app places in regions, file views, dialogs and blocks, and it can theme the app only through **design tokens**. An extension the user has never decided on stays off until the user turns it on, in normal mode or in the sandbox.
+
+Apart from that, the app behaves exactly as before. The rewrite adds nothing a user would notice except the extension model, the sandbox, the status bar and the manager.
 
 ### User Stories
 
@@ -86,7 +88,7 @@ Errors and safety
 35. As a user, I want a broken replacement for a built-in part to give way to the built-in, so that a bad override can't leave me without a file tree.
 36. As a user, I want a block whose extension is missing, broken or unloaded to show an error container naming the tag and the reason, with the block's raw content available underneath, so that I can see what's wrong.
 37. As a user, I want such a block saved back exactly as it was in the file, so that a missing or broken extension never erases my content.
-38. As a user, I want the manager to remind me that extensions run with full access to the page and my folder, so that I install extensions knowingly.
+38. As a user, I want the manager to remind me that extensions in normal mode run with full access to the page and my folder, so that I install extensions knowingly and know when to use the sandbox.
 
 The extensions manager
 
@@ -120,7 +122,30 @@ The existing extensions
 
 55. As the author, I want the agent harness to run as a multi-file ES-module extension that provides its tool registry as a service, so that it reloads cleanly and other extensions can add tools.
 56. As the author, I want the infinite canvas to run as an ES-module extension that registers its block through the host, so that it works on the new interface.
-57. As the author, I want the vault export script to export the new extension layout, so that my real vault gets the ported extensions.
+57. As the author, I want the vault export script to export the new extension layout, with an `extensions.json` that keeps the ported extensions on in normal mode, so that my real vault gets the ported extensions without a first-sight prompt.
+
+The sandbox (ADR 0002)
+
+58. As a user, I want to run any of my extensions in a sandbox, so that an extension I don't fully trust can't reach my folder, my keys, the interface or the network unless I allow it.
+59. As a user, I want a workspace default ("Rodar extensões em sandbox por padrão") plus a mode per extension (*Seguir o workspace*, *Normal*, *Sandbox*), so that I can sandbox everything or only the extensions I doubt.
+60. As a user, I want an extension I have never decided on, for example one that arrived with a `git pull` or a shared vault, to stay off and show up in a status-bar item ("1 extensão nova") with the choices *Ligar*, *Ligar em sandbox* and *Deixar desligada*, so that nothing runs before I choose.
+61. As a user, I want editing an extension's files to keep my decision about it, so that I'm not asked again every time I change my own code.
+62. As an extension author, I want to declare what my extension needs with `export const permissions`, so that users see exactly what it asks for before it runs.
+63. As a user, I want an approval dialog listing a sandboxed extension's permissions in plain Portuguese ("Ler o workspace", "Acessar api.anthropic.com"), with *Permitir* and *Recusar*, where refusing leaves it off, so that I grant access knowingly.
+64. As a user, I want a sandboxed extension whose declared permissions change to stop and ask again, so that an update can't quietly widen its access.
+65. As a user, I want a sandboxed extension never to see `.lumpy/`, even with permission to read the workspace, so that it can't read other extensions' code, keys or conversations.
+66. As an extension author, I want a private data folder for my extension that needs no permission, so that I can keep settings and keys in the sandbox.
+67. As a user, I want a sandboxed extension to reach only the hosts I granted, and every known way around that (fetch, images, WebSocket, WebRTC, navigating itself away, nested frames) to fail, so that "no network" means what it says.
+68. As a user, I want a sandboxed extension that stops responding for 10 seconds to be killed, marked "não respondeu" in the manager with a reload button, with its boxes showing the error container and the rest of the app still running, so that a runaway loop can't freeze my notes.
+69. As an extension author, I want the same `mount(container, ctx)` code to work in a box, with the app's component kit, fonts and design tokens available inside, so that a sandboxed view looks native and needs no rewrite.
+70. As an extension author, I want commands, menu entries, topbar buttons and status items to stay declarative in the sandbox, drawn by the app, so that small additions cost no box.
+71. As an extension author, I want `ctx.channel` between each view, file view, dialog or block and my extension's main code, in both modes, so that one extension works the same sandboxed or not.
+72. As an extension author, I want services to work across the sandbox boundary, with functions I pass in becoming async callbacks that are revoked when either side unloads, so that a sandboxed extension can still register a tool with the agent harness.
+73. As an extension author, I want my block to push its markdown with `ctx.setMarkdown` whenever it changes, in both modes, so that a killed or broken block loses only what it never pushed.
+74. As a user, I want to theme the app from an extension through design tokens, in both modes, with invalid values and `url()` refused, so that a theme can't call out or break the interface.
+75. As a user, I want a sandboxed extension that uses a normal-only call to turn off with the status "precisa do modo normal" naming the call, and a *Ligar em modo normal* button, so that it never keeps full access without my say.
+76. As a user, I want a sandboxed extension's dialogs to carry its name in a header drawn by the app, and never to cover or replace the manager or a permission dialog, so that it can't pose as the app.
+77. As an extension author, I want a sandboxed extension to override and hide views like a normal one, so that the sandbox doesn't cost me the power to reshape the interface.
 
 ### Implementation Decisions
 
@@ -144,27 +169,30 @@ The existing extensions
 - **Host types.** One declaration file for the whole host, injected into Monaco as an extra library. It replaces the current one.
 - **Starter extension.** Seeded into a new `.lumpy/` in the new format.
 
-**Host contract.** The surface below is the API contract.
+**Host contract.** The surface below is the API contract. Every member except `styles.add` and `editor.add` is the **core**, and behaves the same in both modes: anything that returns a value returns a promise, sandboxed or not (ADR 0002).
 
-| member | contract |
-|---|---|
-| `views.add(region, { id, mount })` | adds a view to a region. A taken `id` stacks on top, and unloading the top one restores the one below |
-| `views.remove(id)` | hides a part while the calling extension stays loaded |
-| `commands.add({ id, name, run, keys? })` | a named action with an optional shortcut |
-| `menus.add(menuId, { command, when? })` | an entry in a context or topbar menu that runs a command |
-| `modals.open(mount)` | opens a dialog in the app's frame |
-| `styles.add(css)` | CSS in the extensions' cascade layer |
-| `editor.add({ nodes, marks, fromMarkdown, toMarkdown, inputRules, keymap, plugins })` | an editor registration. Changes rebuild the editor (above) |
-| `fileViews.add(fileExtension, mount)` | the file view for a file type |
-| `blocks.add({ tag, init, toMarkdown, toHtml })` | an HTML block. `init(element, content)` may return a cleanup |
-| `workspace` | the root handle, the tree, and create, read, write, rename and delete with workspace-relative paths. Changes fire `tree-changed` |
-| `editor` | the active note's path, get and set its markdown, save it |
-| `on(event, fn)` | subscribes to an event, and the subscription is removed on unload |
-| `onUnload(fn)` | cleanup for things the host can't see |
-| `dom.el` | the element helper |
-| `provide(name, api)` / `use(name)` | services. `use` waits for the provider |
+| member | contract | in a sandbox |
+|---|---|---|
+| `views.add(region, { id, mount })` | adds a view to a region. A taken `id` stacks on top, and unloading the top one restores the one below | the view is a box |
+| `views.remove(id)` | hides a part while the calling extension stays loaded | same, except the extensions manager |
+| `commands.add({ id, name, run, keys? })` | a named action with an optional shortcut | `run` runs in the extension's main box |
+| `menus.add(menuId, { command, when? })` | an entry in a context or topbar menu that runs a command | `when` answers asynchronously; no answer in time hides the entry |
+| `modals.open(mount)` | opens a dialog in the app's frame | the dialog is a box under a header the app draws with the extension's name |
+| `styles.add(css)` | CSS in the extensions' cascade layer | **normal mode only** |
+| `tokens.set({ name: value })` | sets design tokens (see Sandbox). Values are checked by type and `url()` is refused. Unloading restores the previous value | same |
+| `editor.add({ nodes, marks, fromMarkdown, toMarkdown, inputRules, keymap, plugins })` | an editor registration. Changes rebuild the editor (above) | **normal mode only** |
+| `fileViews.add(fileExtension, mount)` | the file view for a file type | the file view is a box |
+| `blocks.add({ tag, init, toMarkdown, toHtml })` | an HTML block. `init(element, content, ctx)` may return a cleanup. `ctx.setMarkdown(md)` pushes the block's current markdown, which saving uses; `toMarkdown` is a final flush when it answers | each block is a box |
+| `workspace` | the root handle, the tree, and create, read, write, rename and delete with workspace-relative paths. Changes fire `tree-changed` | needs `workspace: "read"` or `"write"`. Paths only, never the handle. `.lumpy/` is never visible |
+| `editor` | the active note's path, get and set its markdown, save it | the path is free. Getting the markdown needs `note: "read"`; setting and saving need `note: "write"` |
+| `data` | read, write, list and delete files in the extension's private folder `.lumpy/data/<id>/` | same, no permission needed |
+| `channels.on(fn)` | receives the `channel` of each view, file view, dialog or block the extension mounts, with what it belongs to | same |
+| `on(event, fn)` | subscribes to an event, and the subscription is removed on unload | payloads carry paths, never note content |
+| `onUnload(fn)` | cleanup for things the host can't see | same |
+| `dom.el` | the element helper | builds inside the box |
+| `provide(name, api)` / `use(name)` | services. `use` waits for the provider | calls across the boundary are async; functions passed in become callbacks, revoked when either side unloads or is killed |
 
-- Every registration that mounts interface takes `mount(container, ctx) => cleanup`. An extension may still define its own custom elements, but `customElements.define` can't be undone, so changing them needs a page reload. The docs say so.
+- Every registration that mounts interface takes `mount(container, ctx) => cleanup`. `ctx.channel` (`send`, `on`) connects it to its extension's main code in both modes. Normal mode also shares memory between them, so code that relies on that works only unsandboxed, and the docs say so. An extension may still define its own custom elements, but `customElements.define` can't be undone, so changing them needs a page reload. The docs say so.
 - Editing built-in DOM directly works but is unsupported, and the docs say so: a part's next redraw may undo it.
 
 **Built-in extensions.** Each has a stable id that user extensions can target:
@@ -180,16 +208,36 @@ The existing extensions
 Built-ins load before user extensions, so a user's registration with the same id stacks on top. Every built-in can be turned off except the extensions manager.
 
 **Discovery and lifecycle.**
-- An extension is a `.js` file directly in `.lumpy/`, whose id is its file name, or a folder directly in `.lumpy/` with an `index.js`, whose id is the folder name. Nothing else runs on its own. The `.js`/`.mjs` split, `getModule`, the comment-stripping function-body format and the global `lumpyHost` are removed, with no backward compatibility.
+- An extension is a `.js` file directly in `.lumpy/`, whose id is its file name, or a folder directly in `.lumpy/` with an `index.js`, whose id is the folder name. The id `data` is reserved: `.lumpy/data/` holds extensions' private folders and never runs. Nothing else runs on its own. The `.js`/`.mjs` split, `getModule`, the comment-stripping function-body format and the global `lumpyHost` are removed, with no backward compatibility.
 - An extension module's default export receives its host and may be async. An optional `meta` export gives `{ name, description }`.
 - Saving a file in the manager reloads the extension that owns it (the file itself if it's a top-level file, otherwise the folder it sits in). "Recarregar extensões" and "Recarregar Workspace" reload everything and discover extensions again. Folders are not watched.
 - Unloading runs in reverse load order. Users of a service are unloaded before its provider.
 - Reloading a block extension: each live block of its tags is captured with the old `toMarkdown` (or keeps its last raw text if that throws), then cleaned up, then initialised by the new code with the captured content.
 - Errors thrown during activation, mounting, commands or event handlers are caught. The extension is unloaded and its status becomes "erro" with the message. Everything else keeps running.
 - Services: a second provider of the same name stacks on top. When a provider unloads, its users are unloaded and queued until the provider is back. When every pending extension is waiting on a `use` that nothing will provide (a missing provider or a cycle), each one fails with "precisa de `nome`, que nenhuma extensão fornece".
-- `extensions.json` holds `{ "disabled": [ids] }`. A missing file means everything is on. The manager writes it.
+- `extensions.json` holds each user extension's state, mode and granted permissions, plus the workspace's sandbox default (see Sandbox). The manager writes it.
 - Below 560px, user extensions don't load and built-ins do.
-- Extensions are not sandboxed. The manager carries the same warning as PRODUCT.md.
+- User extensions run in normal mode, with full page privileges, unless the user sandboxes them. The manager says so next to every normal-mode extension, as PRODUCT.md does.
+
+**Sandbox (ADR 0002).**
+- **Modes.** Each user extension's mode is `inherit` (follow the workspace), `normal` or `sandbox`. The workspace default is `normal` or `sandbox` and starts as `normal`. Built-ins always run in the page.
+- **First sight.** A user extension with no entry in `extensions.json` is new: it isn't loaded, a built-in status item shows "N extensões novas", and the manager offers *Ligar* (`inherit`), *Ligar em sandbox* (`sandbox`) and *Deixar desligada*. Changing its files never asks again. The starter extension the app creates is recorded as `inherit`.
+- **`extensions.json`** is `{ "sandboxByDefault": false, "extensions": { "<id>": { "enabled": true, "mode": "inherit", "granted": { … } } } }`. A missing file means no decisions yet, so every user extension is new. It replaces the `{ "disabled": [ids] }` shape.
+- **Boxes.** A sandboxed extension gets one hidden main box for its module and one box per view, file view, dialog and block. A box is an iframe with `sandbox="allow-scripts"` and no `allow-same-origin`, so its origin is opaque. It is built from a `srcdoc` template that carries:
+  - a CSP: `default-src 'none'`, scripts from `blob:` and the granted hosts, network, images, media and fonts only from the granted hosts (fonts also from the app), and `frame-src 'none'`;
+  - a bootstrap that removes the WebRTC constructors before any extension code runs;
+  - the component kit, the app's fonts and the current design tokens;
+  - the box side of the messaging layer.
+- **Loader in the box.** Blob URLs load only in the origin that created them, so the app sends the extension's source files and the ESM loader runs inside each box.
+- **Self-navigation.** Stopping a box from navigating itself to another site needs `frame-src` on the app page, which would also stop normal-mode extensions from embedding frames from other sites. **Open:** the sandbox spike looks for another way. If there isn't one, ask the user before shipping it.
+- **Messaging.** In-house, about 200 lines on `MessageChannel`, with no dependency: requests and replies, callbacks with ids that are revoked per extension, pending calls rejected when a box is killed or unloads, and timeouts. A box's origin is `"null"`, so its port is accepted at handshake by `event.source`.
+- **Permissions.** Declared with `export const permissions = { workspace, note, network }`. The app loads the module in a box with nothing granted to read the list, and calls the default export only after the user approves. A list that differs from what was granted sets the status to "aguardando aprovação". The catalogue for v1: `workspace: "read" | "write"` (write includes create, rename and delete, never `.lumpy/`), `note: "read" | "write"` (the active note) and `network: [exact hosts]`. The private data folder, commands, menus, events, design tokens and boxes need no permission. Normal mode ignores the export.
+- **Normal-only calls.** In a sandbox, `styles.add` and `editor.add` throw a typed error. The runtime turns the extension off with "precisa do modo normal" naming the call, and the manager offers *Ligar em modo normal*, which sets an explicit `normal`. The runtime remembers this until the extension's files change.
+- **Liveness.** The app pings each sandboxed extension every second. After 10 s without an answer it removes all of the extension's boxes, marks it "não respondeu" with a reload button, and its blocks show the error container over their last pushed markdown.
+- **Reload.** Reloading a sandboxed extension destroys and rebuilds its boxes. Its blocks start again from their last pushed markdown, or from a `toMarkdown` flush when the old box still answers.
+- **Overrides and dialogs.** A sandboxed extension may override and hide views like a normal one, but never the extensions manager or a permission dialog.
+- **Design tokens** are the custom properties on `:root` in the app's stylesheet (`--paper`, `--field`, `--annex`, `--ink`, `--rule`, `--label`, `--stamp`, `--stamp-wash`, `--red`, `--red-wash`, `--scrim`, the four `--font-*`, `--topbar-height`, `--rail-width`), each typed as a color, a font list or a length.
+- **The manager** gains the workspace-default switch, a mode selector per user extension, the statuses "nova", "aguardando aprovação", "não respondeu" and "precisa do modo normal", the granted permissions in Portuguese for sandboxed extensions, and the approval dialog.
 
 **Dependencies.**
 - The app's runtime dependencies on Vue, Pinia, VueUse and Iconify's Vue component go away.
@@ -199,26 +247,28 @@ Built-ins load before user extensions, so a user's registration with the same id
 
 **Build order** (interactive, in this idea's worktree):
 1. the ESM loader spike in the playground;
-2. the runtime, the host, the registries and boot, with an empty shell;
-3. the built-in extensions, one at a time, until idea 002's specs pass;
-4. the new behaviour's browser specs;
-5. removing Vue from `src/` and the dependencies;
-6. porting the agent harness and the infinite canvas;
-7. updating the docs (CLAUDE.md's architecture sections, `docs/untrusted-code/`, the README roadmap).
+2. the sandbox spike in the playground (see Testing Decisions);
+3. the runtime, the host, the registries and boot, with an empty shell. The host core is async from the start;
+4. the built-in extensions, one at a time, until idea 002's specs pass;
+5. the new behaviour's browser specs;
+6. the sandbox: boxes, messaging, permissions, liveness, the manager's additions, and their browser specs;
+7. removing Vue from `src/` and the dependencies;
+8. porting the agent harness and the infinite canvas;
+9. updating the docs (CLAUDE.md's architecture sections, `docs/untrusted-code/`, the README roadmap).
 
 ### Seams
 
 1. **The browser**, through `useApp()` and its helpers. This is the only seam.
    - **Inputs:** a seeded vault, including extension sources in `.lumpy/`, and a viewport.
-   - **Outputs:** what is on screen (views in regions, the manager's statuses and errors, block error containers), what was written to disk (notes, `extensions.json`), and uncaught page errors.
-   - **What it catches:** registrations, stacking and restoring, hiding, unloading, error containment, services and missing providers, hot reload through the manager, enable/disable and its persistence, multi-file extensions with relative imports (which exercises the loader for real), editor rebuilds, block preservation, and mobile mode.
+   - **Outputs:** what is on screen (views in regions, the manager's statuses, errors and approval dialogs, block error containers, what a box shows), what was written to disk (notes, `extensions.json`), whether a request reached a local test server, and uncaught page errors.
+   - **What it catches:** registrations, stacking and restoring, hiding, unloading, error containment, services and missing providers, hot reload through the manager, enable/disable and its persistence, multi-file extensions with relative imports (which exercises the loader for real), editor rebuilds, block preservation, mobile mode, and everything the sandbox promises: first sight, modes, permissions, isolation, leaks, liveness, channels and services across the boundary.
 
    A second seam, which boots the host in Vitest with extension modules passed in directly, is allowed later only if the browser suite becomes too slow. The loader can't use it anyway: Node's loader doesn't accept blob URLs.
 
 ### Testing Decisions
 
 - A good test seeds a workspace, acts as a user or an extension would, and checks what is visible and what is on disk. It never inspects the runtime's ledger, the stores or the DOM's structure.
-- **Idea 002's spec files must pass unchanged.** Only its shared extension-fixtures module may be rewritten into the new extension format.
+- **Idea 002's spec files must pass unchanged.** Only its shared extension-fixtures module may be rewritten into the new extension format. It also seeds `extensions.json`, so the seeded extensions count as already decided (on, normal mode) and the first-sight prompt doesn't block them.
 - **New browser specs**, named with this idea's number, one file per group:
   - views and regions;
   - overriding, hiding and turning off built-ins;
@@ -227,8 +277,10 @@ Built-ins load before user extensions, so a user's registration with the same id
   - services (including a missing provider and a cycle);
   - multi-file extensions;
   - `extensions.json` persistence;
-  - mobile mode.
+  - mobile mode;
+  - the sandbox, one file per group: first sight and modes; permissions and approval; isolation (a sandboxed extension can't reach `.lumpy/`, the workspace handle, the app's DOM or another extension's data); leaks (fetch, image, WebSocket, WebRTC, self-navigation and nested frames each try to reach a local test server and must fail); liveness (a looping extension is killed and the rest keeps running); channels, services and callbacks across the boundary; block push and preservation; design tokens; normal-only calls.
 - **The ESM loader spike** has its own `node --test` + Playwright tests in the playground, covering sibling imports, nested imports, circular imports, one evaluation per load, reloading after an edit, and an absolute URL import served locally. Its multi-file cases carry over as browser specs here.
+- **The sandbox spike** has its own `node --test` + Playwright tests in the playground. It proves the opaque-origin box, the ESM loader running inside a box, the CSP allowlist, every leak attempt failing, the kill on hang, fonts and the component kit inside a box, whether self-navigation can be stopped without `frame-src` on the app page, and the process and memory cost of about 50 boxes in one note. Its cases carry over as browser specs here.
 - **The agent harness's 78 tests and the infinite canvas's tests pass after porting.** They change only where the loading format changes, and the Log says which.
 - The filesystem conformance suite and unit tests stay untouched.
 - Prior art: the smoke spec and `useApp()` harness, idea 002's specs, and the agent harness's Playwright tests (extensions loaded into a real ProseMirror view, OPFS vault).
@@ -236,7 +288,9 @@ Built-ins load before user extensions, so a user's registration with the same id
 ### Out of Scope
 
 - A command palette, split panes, new built-in features, and any visual change. They come later, as extensions on the new host. The command palette is the first candidate.
-- Sandboxing extensions.
+- Sandboxing built-in extensions, and a sandbox engine other than iframes (QuickJS, SES; see ADR 0002).
+- Camera, microphone, clipboard and folder-scoped workspace permissions.
+- Sanitizing HTML-block attributes in notes (code review §1.17). That is note content, not extensions, and deserves its own idea.
 - Watching the folder for outside changes.
 - Phase 2 of the agent harness (the `<agent-chat>` block).
 - Fixing other entries in `docs/code-review.md`. The one fixed here is §1.9, block content loss.
@@ -245,16 +299,17 @@ Built-ins load before user extensions, so a user's registration with the same id
 
 ### Further Notes
 
-- **Decisions:** `docs/adr/0001-plain-dom-interface-built-from-extensions.md`. **Terms:** `GLOSSARY.md` (Interface, Region, View, File view, Extension, Built-in extension, Host, Registration, Service, HTML block).
+- **Decisions:** `docs/adr/0001-plain-dom-interface-built-from-extensions.md` and `docs/adr/0002-opt-in-sandbox-for-user-extensions.md`. **Terms:** `GLOSSARY.md` (Interface, Region, View, File view, Extension, Built-in extension, Host, Registration, Service, HTML block, Sandboxed extension, Permission, Box, Design token).
 - **Order:**
   1. merge `design/redesign`;
   2. finish idea 002;
   3. build this one, with the user, in its own worktree.
   Its status is `human` so the unattended loop leaves it alone.
-- **The ESM loader spike** lives in a new playground experiment. `playground/` is gitignored, so it isn't on this idea's branch. Its proven code moves into `src/`.
+- **The ESM loader spike and the sandbox spike** live in new playground experiments. `playground/` is gitignored, so it isn't on this idea's branch. Its proven code moves into `src/`.
 - **The agent harness and the infinite canvas** live in the gitignored playground too. Back them up before porting (the harness keeps backups next to its own files), and record the port in the Log, because it isn't visible on the branch.
-- **Idea 001** (`configs.js`) is absorbed: a configuration file is just an extension that adds styles and editor registrations. Its status is the user's call.
+- **Idea 001** (`configs.js`) is absorbed: a configuration file is just an extension that sets design tokens (in either mode) and, in normal mode, adds styles and editor registrations. Its status is the user's call.
 
 ## Log
 
 - 2026-12-02: spec written from the `/grill-with-docs` session (45 decisions, ADR 0001). Status `human`: the rewrite is built interactively, not by `npm run ideas`.
+- 2026-12-04: sandbox added from a second `/grill-with-docs` session (Q1–Q23, ADR 0002): user extensions can opt into a sandbox, per extension or as the workspace default. New stories 58–77, the Sandbox section, the sandbox spike in the build order, the sandbox browser specs. Open: whether self-navigation can be blocked without `frame-src` on the app page (the spike answers it, the user decides).

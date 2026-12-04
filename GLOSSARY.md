@@ -56,6 +56,24 @@ _Avoid_: API (alone), export, shared module
 A custom tag inside a note whose content an extension renders and turns back into markdown on save.
 _Avoid_: Widget, embed
 
+### Sandbox
+
+**Sandboxed extension**:
+A user extension the user has chosen to run cut off from the workspace, the interface and the network, reaching them only through the permissions granted to it.
+_Avoid_: Untrusted extension, restricted extension, isolated extension
+
+**Permission**:
+One specific access a sandboxed extension asks for and the user grants, such as reading the workspace or reaching one web address.
+_Avoid_: Capability, scope, grant (for the request)
+
+**Box**:
+An isolated area of the interface a sandboxed extension draws in, such as a rail section, a file view or an HTML block; the extension cannot see or reach outside it.
+_Avoid_: Frame, iframe, webview, panel
+
+**Design token**:
+A named value of the app's look, such as a color, a length or a font, that an extension may change to theme the app.
+_Avoid_: CSS variable, theme variable, style
+
 ### Agent harness
 
 **Agent harness**:
