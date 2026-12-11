@@ -111,21 +111,22 @@ function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : String(error);
 }
 
-async function activate(id: string, run: (host: Host) => unknown) {
+/** Extensions between the start of their load and the end of their activation (for the missing-provider check). */
+function pending(id: string) {
   activating.add(id);
+  return () => { activating.delete(id); scheduleServiceCheck(); };
+}
+
+async function activate(id: string, run: (host: Host) => unknown) {
   scheduleServiceCheck();
-  try {
-    await run(createHost(id));
-  } finally {
-    activating.delete(id);
-    scheduleServiceCheck();
-  }
+  await run(createHost(id));
 }
 
 async function loadBuiltin(builtin: Builtin) {
   if (loaded.has(builtin.id)) return;
   extensionsStore.update(builtin.id, { status: "carregando" });
   loaded.set(builtin.id, { id: builtin.id, builtin: true });
+  const done = pending(builtin.id);
   try {
     await activate(builtin.id, host => builtin.activate(host));
     if (!loaded.has(builtin.id)) return; // failed while activating
@@ -133,6 +134,8 @@ async function loadBuiltin(builtin: Builtin) {
     appEvents.emit("extension-loaded", { id: builtin.id });
   } catch (error) {
     await fail(builtin.id, error);
+  } finally {
+    done();
   }
 }
 
@@ -152,6 +155,7 @@ async function loadUser(found: Discovered, files?: Map<string, string>) {
   extensionsStore.set({ ...record, status: "carregando" });
   const entry: Loaded = { id: found.id, builtin: false };
   loaded.set(found.id, entry);
+  const done = pending(found.id);
   try {
     const loader = await getLoader();
     entry.module = await loader.loadExtension(files ?? await readConfigFiles(), found.entry);
@@ -169,6 +173,8 @@ async function loadUser(found: Discovered, files?: Map<string, string>) {
     appEvents.emit("extension-loaded", { id: found.id });
   } catch (error) {
     await fail(found.id, error);
+  } finally {
+    done();
   }
 }
 

@@ -45,6 +45,7 @@ export const managerBuiltin: Builtin = {
         let changed: string | null = null;
         let editor: ReturnType<typeof createCodeEditor> | null = null;
         const openFolders = new Set<string>();
+        let builtinsOpen = false;
 
         const save = el("button", { class: "primary", text: "Salvar", on: { click: () => void saveFile() } });
         save.hidden = true;
@@ -125,7 +126,7 @@ export const managerBuiltin: Builtin = {
                 el("button", { class: "quiet", attrs: { "aria-label": `Recarregar ${record.name}`, title: "Recarregar" },
                   on: { click: () => void runtime.reload(record.id) } }, el("lmp-icon", { attrs: { name: "material-symbols:refresh-rounded", size: 16 } })));
             }
-            return el("div", { class: ["extension-row", `status-${record.status.replace(/ /g, "-")}`], dataset: { extension: record.id } },
+            return el("div", { class: ["extension-row", `status-${record.status.replace(/ /g, "-")}`], attrs: { role: "group", "aria-label": record.name }, dataset: { extension: record.id } },
               el("div", { class: "extension-info" },
                 el("span", { class: "extension-name", text: record.name }),
                 record.description && el("span", { class: "extension-description", text: record.description }),
@@ -137,7 +138,7 @@ export const managerBuiltin: Builtin = {
             el("h3", { class: "label", text: "Suas extensões" }),
             users.length ? el("div", {}, users.map(row)) : el("p", { class: "dialog-hint", text: "Nenhuma extensão em .lumpy/ ainda." }),
             el("p", { class: "dialog-hint normal-mode-note", text: NORMAL_MODE_NOTE }),
-            el("details", { class: "builtin-list" },
+            el("details", { class: "builtin-list", attrs: { open: builtinsOpen }, on: { toggle: (event: Event) => { builtinsOpen = (event.target as HTMLDetailsElement).open; } } },
               el("summary", { class: "label", text: "Extensões do app" }),
               records.filter(r => r.builtin).map(row)));
         }

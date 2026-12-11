@@ -25,6 +25,7 @@ export function createShell(root: HTMLElement) {
   const empty = el("div", { class: "editor-area editor-empty" }, el("p", { text: "Nenhuma nota aberta. Escolha um arquivo no Workspace." }));
   const widgets = el("div", { attrs: { id: "widgets" } }, rail, welcome, editor, empty);
   const status = region("status", "status-bar", "footer");
+  status.setAttribute("aria-label", "Barra de status");
   const modalLayer = el("div", { class: "modal-layer" });
   bindModalLayer(modalLayer);
 

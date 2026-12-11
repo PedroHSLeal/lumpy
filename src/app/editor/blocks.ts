@@ -66,6 +66,8 @@ export class BlockView implements NodeView {
   private owner: string | null = null;
   /** markdown captured from the previous extension when it reloaded */
   private captured: string | null = null;
+  /** init threw: this block's extension can't be trusted for its markdown */
+  private initFailed = false;
 
   constructor(node: Node, private view: EditorView, private getPos: () => number | undefined) {
     this.node = node;
@@ -101,7 +103,17 @@ export class BlockView implements NodeView {
       extension: definition.owner,
       setMarkdown: (markdown: string) => this.push(markdown),
     };
-    this.cleanup = mountGuarded(definition.owner, `bloco <${this.tag}>`, (el, c) => definition.init(el, content, c), element, ctx);
+    this.initFailed = false;
+    this.cleanup = mountGuarded(definition.owner, `bloco <${this.tag}>`, (el, c) => {
+      try {
+        const result = definition.init(el, content, c);
+        if (result instanceof Promise) result.catch(() => { this.initFailed = true; });
+        return result;
+      } catch (error) {
+        this.initFailed = true;
+        throw error;
+      }
+    }, element, ctx);
   }
 
   private renderError(reason: string) {
@@ -137,7 +149,7 @@ export class BlockView implements NodeView {
   /** Ask the extension for the block's markdown now (`toMarkdown`). Null when it has none or it failed. */
   flush(): string | null {
     const definition = this.tag ? blocks.get(this.tag) : undefined;
-    if (!definition?.toMarkdown || !this.element || definition.owner != this.owner) return this.captured;
+    if (!definition?.toMarkdown || !this.element || definition.owner != this.owner || this.initFailed) return this.captured;
     try {
       const result = definition.toMarkdown(this.dom, this.element);
       return result == null ? this.captured : String(result);
@@ -149,7 +161,9 @@ export class BlockView implements NodeView {
 
   /** The tag's extension changed (loaded, reloaded or unloaded): capture with the old code, re-render. */
   reloadWith(previous: { owner: string, toMarkdown?: (container: HTMLElement, element: HTMLElement) => unknown } | undefined) {
-    if (previous?.toMarkdown && this.element && previous.owner == this.owner) {
+    // capture with the old code only from a block that initialised fine, of an extension that didn't fail
+    const failed = this.initFailed || extensionsStore.get(previous?.owner ?? "")?.status == "erro";
+    if (previous?.toMarkdown && this.element && previous.owner == this.owner && !failed) {
       try {
         const result = previous.toMarkdown(this.dom, this.element);
         if (result != null) this.captured = String(result);
