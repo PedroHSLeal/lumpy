@@ -3,6 +3,7 @@
 // User extensions load when a workspace opens (see builtins/workspace-actions.ts).
 import "@/main.scss";
 import "./styles/app.scss";
+import "./styles/tour.scss";
 import prosemirrorCss from "prosemirror-view/style/prosemirror.css?inline";
 import driverCss from "driver.js/dist/driver.css?inline";
 import "@/monaco/workers";

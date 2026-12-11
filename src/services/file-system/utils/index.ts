@@ -1,5 +1,7 @@
 import { EXCLUDED_DIRECTORIES, type CustomDirectory, type CustomFile } from "@/models/file-system";
-import { EXTENSION_STRUCTURE } from "../../untrusted-code-extensions";
+
+/** The per-workspace extensions folder. */
+const EXTENSION_FOLDER = ".lumpy";
 
 export function useFileSystemManipulation() {
   async function getFiles(dirHandle: FileSystemDirectoryHandle, tree: CustomDirectory, path = dirHandle.name): Promise<CustomDirectory> {
@@ -60,7 +62,7 @@ export function useFileSystemManipulation() {
       return undefined;
     }
 
-    const stackeditoDirectoryIndex = filesInDirectory.directories.findIndex((d) => d.webkitRelativePath.endsWith(EXTENSION_STRUCTURE.EXTENSION_FOLDER));
+    const stackeditoDirectoryIndex = filesInDirectory.directories.findIndex((d) => d.webkitRelativePath.endsWith(EXTENSION_FOLDER));
     const appDirectory = stackeditoDirectoryIndex < 0 ? null : filesInDirectory.directories.splice(stackeditoDirectoryIndex, 1)[0];
 
     return { directory: filesInDirectory, applicationDirectory: appDirectory };

@@ -1,3 +1,5 @@
+// Legacy (before idea 003): the Vue-era editor service, kept only for the paused ProseMirror benchmark in
+// playground/pm-perf. The app's editor lives in src/app/editor.
 import { baseKeymap } from "prosemirror-commands";
 import { dropCursor } from "prosemirror-dropcursor";
 import { buildKeymap } from "prosemirror-example-setup";
@@ -5,7 +7,6 @@ import { gapCursor } from "prosemirror-gapcursor";
 import { keymap } from "prosemirror-keymap";
 import { EditorState, Plugin, PluginKey, type Command } from "prosemirror-state";
 import { EditorView, type NodeViewConstructor } from "prosemirror-view";
-import { shallowRef } from "vue";
 
 import { buildInputRules } from "./input-rules";
 import { mySchema } from "./schema";
@@ -23,7 +24,7 @@ export const defaultNodeViews: { [node: string]: NodeViewConstructor } = {
 };
 
 // state atual do editor, exposto para a barra marcar o botão do bloco onde está o cursor
-const currentState = shallowRef<EditorState | null>(null);
+const currentState: { value: EditorState | null } = { value: null };
 
 const editorStateTracker = new Plugin({
   view(view) {

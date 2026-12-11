@@ -1,1 +1,0 @@
-export type WelcomeAction = "tour" | "openWorkspace" | "firstSteps";
