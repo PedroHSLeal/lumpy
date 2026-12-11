@@ -1,0 +1,1272 @@
+// The interface's styles (idea 003), ported from the Vue components' scoped styles. All in the `app` cascade
+// layer: extensions' styles (layer `extensions`) win without !important.
+@layer app {
+
+// ---- shell -----------------------------------------------------------------------------------------
+#app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100vw;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.region > .view:empty {
+  display: none;
+}
+
+// the topbar: form-header cells separated by vertical rules (each view is a cell)
+.app-topbar {
+  flex: 0 0 var(--topbar-height);
+  display: flex;
+  align-items: stretch;
+  height: var(--topbar-height);
+  background: var(--field);
+  border-bottom: 3px double var(--ink);
+
+  .cell {
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    border-right: 1px solid var(--rule);
+  }
+
+  .brand {
+    gap: 10px;
+    padding-left: 8px;
+    border-right-color: var(--ink);
+  }
+
+  .rail-toggle {
+    min-height: 34px;
+    padding: 0 6px;
+
+    &[aria-pressed="true"] {
+      background: var(--stamp-wash);
+      color: var(--stamp);
+    }
+  }
+
+  .lumpy {
+    height: 26px;
+    width: auto;
+  }
+
+  .wordmark {
+    font: 700 22px/1 var(--font-label);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .field {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2px;
+    min-width: 150px;
+  }
+
+  .menus {
+    gap: 8px;
+    border-right: 0;
+  }
+}
+
+#widgets {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+// the rail: a white sheet of the form with field sections
+.rail {
+  position: relative;
+  display: flex;
+  flex: 0 0 var(--rail-width);
+  flex-direction: column;
+  gap: 22px;
+  width: var(--rail-width);
+  height: 100%;
+  padding: 14px 14px 12px;
+  background: var(--field);
+  border-right: 1px solid var(--ink);
+
+  > .view[data-view="open-notes"] {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    max-height: 34%;
+    min-height: 0;
+  }
+}
+
+.welcome-area {
+  flex: 1 1 auto;
+}
+
+.editor-area {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: auto;
+}
+
+// the note column is the screen's axis: everything else hangs on it
+.editor-sheet {
+  display: flex;
+  flex-direction: column;
+  width: min(820px, 100%);
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 22px 24px 64px;
+}
+
+.file-view-host,
+.file-view {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.editor-empty {
+  display: grid;
+  place-items: center;
+
+  p {
+    margin: 0;
+    font: 400 14px var(--font-value);
+    color: var(--label);
+  }
+}
+
+// the status bar: a thin strip of small items
+.status-bar {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 26px;
+  padding: 0 12px;
+  background: var(--field);
+  border-top: 1px solid var(--ink);
+  font: 400 12px var(--font-value);
+  color: var(--label);
+
+  &.empty {
+    display: none;
+  }
+
+  .status-item {
+    min-height: 22px;
+    padding: 0 6px;
+    font: 600 12px var(--font-body);
+    color: var(--stamp);
+  }
+}
+
+@media (max-width: 760px) {
+  .app-topbar .wide-only {
+    display: none;
+  }
+
+  .note-header {
+    grid-template-columns: minmax(0, 1fr) 150px;
+  }
+
+  .note-header .field:nth-child(2) {
+    display: none;
+  }
+}
+
+// on a phone the open rail takes the whole screen
+@media (max-width: 560px) {
+  .rail {
+    flex-basis: 100%;
+    width: 100%;
+  }
+
+  #widgets.rail-open .editor-area {
+    display: none;
+  }
+
+  .app-topbar .wordmark {
+    display: none;
+  }
+}
+
+// ---- dialogs ---------------------------------------------------------------------------------------
+.modal-scrim {
+  z-index: 999;
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background-color: var(--scrim);
+}
+
+.dialog-body.confirm {
+  flex-direction: row;
+  align-items: center;
+  gap: 20px;
+  padding: 26px 20px;
+
+  p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+}
+
+// nothing goes without a stamp: deleting or discarding shows the red stamp first
+.void-stamp {
+  flex: 0 0 auto;
+  padding: 6px 12px;
+  border: 3px double var(--red);
+  color: var(--red);
+  font: 700 19px/1 var(--font-label);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  transform: rotate(-7deg);
+}
+
+.picker {
+  height: min(320px, 40vh);
+  overflow: auto;
+  padding: 4px 8px;
+  border: 1px solid var(--rule);
+}
+
+.dialog.loading {
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  width: auto;
+  padding: 18px 22px;
+  color: var(--stamp);
+
+  .value {
+    color: var(--ink);
+  }
+}
+
+.sandbox-header {
+  font: 700 13px var(--font-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--label);
+}
+
+// ---- the Welcome screen ------------------------------------------------------------------------------
+#welcome {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 24px 16px;
+  overflow: auto;
+
+  .sheet {
+    width: min(600px, 100%);
+    background: var(--field);
+    border: 1px solid var(--ink);
+  }
+
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 22px 24px;
+    border-bottom: 3px double var(--ink);
+
+    img {
+      width: 132px;
+      height: auto;
+      flex: 0 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 56px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+
+    .tagline {
+      margin: 0;
+      font-size: 15px;
+      color: var(--label);
+    }
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--rule);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+
+    h2 {
+      margin: 0;
+    }
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .joke-line {
+    position: relative;
+    min-height: 48px;
+
+    p {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+  }
+
+  .note-enter {
+    animation: note-enter 220ms ease-out;
+  }
+}
+
+@keyframes note-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (max-width: 560px) {
+  #welcome .sheet-head {
+    flex-direction: column;
+    text-align: center;
+
+    img {
+      width: 110px;
+    }
+  }
+
+  #welcome .row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
+// ---- dropdown menus (topbar) ---------------------------------------------------------------------------
+.dropdown {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+// a form sheet hanging from the button: a column of rows, dotted rules between them
+.dropdown-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  min-width: 220px;
+  padding: 4px 0;
+  background: var(--field);
+  border: 1px solid var(--ink);
+
+  > button {
+    justify-content: flex-start;
+    min-height: 32px;
+    padding: 4px 14px;
+    border: 0;
+    border-bottom: 1px dotted var(--rule);
+    background: transparent;
+    font-weight: 500;
+    text-align: left;
+
+    &:last-child {
+      border-bottom: 0;
+    }
+
+    &:hover:not(:disabled) {
+      background: var(--stamp-wash);
+    }
+  }
+}
+
+// ---- context menu (tree) ----------------------------------------------------------------------------------
+.context-menu {
+  position: fixed;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+  padding: 4px 0;
+  background: var(--field);
+  border: 1px solid var(--ink);
+
+  button {
+    justify-content: flex-start;
+    min-height: 32px;
+    padding: 4px 12px;
+    border: 0;
+    border-bottom: 1px dotted var(--rule);
+    background: transparent;
+    font-weight: 500;
+
+    &:last-child {
+      border-bottom: 0;
+    }
+
+    &.delete {
+      color: var(--red);
+      border-top: 1px solid var(--ink);
+
+      &:hover {
+        background: var(--red-wash);
+      }
+    }
+  }
+}
+
+// ---- the file tree ---------------------------------------------------------------------------------------
+.tree-section {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0 0 4px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--ink);
+
+  .value {
+    font-size: 12px;
+    letter-spacing: 0;
+    color: var(--ink);
+  }
+}
+
+.tree {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.tree-list {
+  display: flex;
+  flex-direction: column;
+}
+
+// each level indents one column, with the parent folder's rule on the left
+.tree-list.nested {
+  margin-left: 9px;
+  padding-left: 9px;
+  border-left: 1px dotted var(--rule);
+}
+
+.tree-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 4px;
+  border-bottom: 1px dotted var(--rule);
+  white-space: nowrap;
+  user-select: none;
+  cursor: pointer;
+  transition: background-color 100ms ease-out;
+
+  &:hover {
+    background: var(--stamp-wash);
+  }
+
+  &.folder-row {
+    font-weight: 600;
+  }
+
+  .icon {
+    flex: 0 0 auto;
+    color: var(--label);
+  }
+
+  .name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .meta {
+    flex: 0 0 auto;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--label);
+  }
+
+  // the open note gets the stamp outline, drawn on the row itself
+  &.active {
+    padding: 0 8px 0 6px;
+    font-weight: 700;
+    color: var(--stamp);
+    background: var(--stamp-wash);
+    outline: 2px solid var(--stamp);
+    outline-offset: -2px;
+
+    .icon,
+    .meta {
+      color: var(--stamp);
+    }
+  }
+
+  &.unsaved {
+    outline-style: dashed;
+  }
+}
+
+// ---- the open-notes list ------------------------------------------------------------------------------
+#opened-files {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+
+  > .header {
+    justify-content: flex-start;
+    gap: 2px;
+    min-height: 0;
+    margin-bottom: 4px;
+    padding: 0 0 5px;
+    border: 0;
+    border-bottom: 1px solid var(--ink);
+    background: transparent;
+    text-align: left;
+
+    &:hover {
+      background: transparent;
+    }
+
+    > .arrow {
+      margin-left: -4px;
+      color: var(--label);
+      transition: transform 150ms ease-out;
+
+      &.collapsed {
+        transform: rotate(-90deg);
+      }
+    }
+
+    > .count {
+      margin-left: auto;
+      font-size: 12px;
+    }
+  }
+
+  > .panel {
+    min-height: 0;
+    overflow: auto;
+  }
+
+  .tab {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 28px;
+    padding: 0 4px;
+    border-bottom: 1px dotted var(--rule);
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+    transition: background-color 100ms ease-out;
+
+    &:hover {
+      background: var(--stamp-wash);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--stamp);
+      outline-offset: -2px;
+    }
+
+    &.active,
+    &.active:hover {
+      padding: 0 6px;
+      color: var(--stamp);
+      background: var(--stamp-wash);
+      font-weight: 700;
+      outline: 2px solid var(--stamp);
+      outline-offset: -2px;
+      cursor: default;
+    }
+
+    &.unsaved,
+    &.unsaved:hover {
+      outline-style: dashed;
+    }
+
+    > .number {
+      flex: 0 0 auto;
+      font-size: 12px;
+      color: var(--label);
+    }
+
+    &.active > .number,
+    &.active > .size {
+      color: var(--stamp);
+    }
+
+    > .name,
+    > .folder {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    > .folder {
+      flex-shrink: 1000;
+      font-family: var(--font-value);
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--label);
+    }
+
+    > .size {
+      flex: 0 0 auto;
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--label);
+    }
+
+    > .close {
+      flex: 0 0 auto;
+      width: 20px;
+      height: 20px;
+      min-height: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      visibility: hidden;
+
+      &:hover {
+        color: var(--red);
+        background: var(--red-wash);
+      }
+    }
+
+    > .name + .close,
+    > .folder + .close {
+      margin-left: auto;
+    }
+
+    &:hover > .close,
+    &:focus-visible > .close,
+    &.active > .close {
+      visibility: visible;
+    }
+  }
+}
+
+// ---- the note header ---------------------------------------------------------------------------------------
+.note-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 176px;
+  margin-bottom: 26px;
+  background: var(--field);
+  border: 1px solid var(--ink);
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    padding: 8px 12px;
+    border-right: 1px solid var(--rule);
+
+    .value {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .stamp-cell {
+    display: grid;
+    place-items: center;
+    min-height: 64px;
+    padding: 6px;
+  }
+
+  // with changes: the stamp's slot, empty, which is also the save button
+  .stamp-slot {
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+    height: 100%;
+    border: 2px dashed var(--rule);
+    background: transparent;
+
+    .value {
+      font-size: 13px;
+      color: var(--label);
+    }
+
+    &:hover {
+      border-color: var(--stamp);
+      background: var(--stamp-wash);
+
+      .label,
+      .value {
+        color: var(--stamp);
+      }
+    }
+
+    &.failed,
+    &.failed:hover {
+      border-color: var(--red);
+      background: var(--red-wash);
+
+      .label,
+      .value {
+        color: var(--red);
+      }
+    }
+  }
+
+  .stamp {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 4px 12px 5px;
+    border: 3px double var(--stamp);
+    color: var(--stamp);
+    transform: rotate(-7deg);
+
+    &.pressed {
+      animation: stamp-press 200ms cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+  }
+
+  .stamp-word {
+    font: 700 19px/1 var(--font-label);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .stamp-date {
+    font: 700 12px/1.3 var(--font-value);
+  }
+}
+
+@keyframes stamp-press {
+  from {
+    opacity: 0;
+    transform: rotate(-7deg) scale(1.25);
+  }
+}
+
+// ---- the formatting toolbar ----------------------------------------------------------------------------------
+[role="toolbar"][aria-label="Formatação"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+
+  > div {
+    display: flex;
+  }
+
+  button {
+    width: 34px;
+    height: 34px;
+    min-height: 0;
+    margin-right: -1px;
+    padding: 0;
+    background: var(--field);
+
+    &:hover:not(:disabled) {
+      position: relative;
+      z-index: 1;
+      background: var(--stamp-wash);
+      color: var(--stamp);
+    }
+
+    &.active,
+    &.active:hover {
+      position: relative;
+      z-index: 2;
+      border-color: var(--stamp);
+      background: var(--stamp);
+      color: var(--field);
+    }
+
+    &:disabled {
+      color: var(--rule);
+      border-color: var(--ink);
+    }
+
+    &:focus-visible {
+      position: relative;
+      z-index: 3;
+      outline-offset: 1px;
+    }
+  }
+}
+
+// ---- file views -------------------------------------------------------------------------------------------
+.note-body {
+  flex: 1 1 auto;
+}
+
+// Monaco needs a real height inside the column
+.code-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 480px;
+  border: 1px solid var(--ink);
+
+  > div {
+    position: absolute;
+    inset: 0;
+  }
+}
+
+// ---- the markdown editor --------------------------------------------------------------------------------------
+.ProseMirror {
+  counter-reset: anexo;
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--ink);
+
+  & * {
+    margin: 0;
+    padding: 0;
+  }
+
+  & p {
+    margin: 0 0 12px;
+    max-width: 70ch;
+  }
+
+  & h1,
+  & h2,
+  & h3,
+  & h4,
+  & h5,
+  & h6 {
+    margin: 28px 0 10px;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  & > :first-child {
+    margin-top: 0;
+  }
+
+  & h1 { font-size: 38px; font-weight: 800; }
+  & h2 { font-size: 27px; font-weight: 800; }
+  & h3 { font-size: 21px; font-weight: 700; }
+  & h4, & h5, & h6 { font-size: 17px; font-weight: 700; }
+
+  & a {
+    color: var(--stamp);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  & strong { font-weight: 700; }
+
+  & hr {
+    margin: 24px 0;
+    border: 0;
+    border-top: 3px double var(--ink);
+  }
+
+  & blockquote {
+    margin: 0 0 14px;
+    padding: 8px 0 8px 22px;
+    border-top: 1px dotted var(--rule);
+    border-bottom: 1px dotted var(--rule);
+    font-style: italic;
+    color: var(--label);
+
+    & p { margin: 0; }
+  }
+
+  & ul,
+  & ol {
+    margin: 0 0 14px;
+    padding-left: 26px;
+  }
+
+  & li > p { margin: 0; }
+
+  & li::marker {
+    color: var(--label);
+    font-family: var(--font-value);
+  }
+
+  & code {
+    padding: 1px 4px;
+    background: var(--annex);
+    font-family: var(--font-value);
+    font-size: 0.92em;
+  }
+
+  & pre {
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    overflow: auto;
+    white-space: pre;
+    background: var(--field);
+    border: 1px solid var(--rule);
+    font-family: var(--font-value);
+    font-size: 14px;
+    line-height: 1.5;
+
+    & code {
+      padding: 0;
+      background: none;
+    }
+  }
+
+  & table {
+    margin: 0 0 14px;
+    border: 1px solid var(--ink);
+    border-collapse: collapse;
+    background: var(--field);
+    font-size: 15px;
+  }
+
+  & td,
+  & th {
+    padding: 5px 10px;
+    white-space: nowrap;
+    border: 1px solid var(--rule);
+    text-align: left;
+  }
+
+  & th {
+    background: var(--annex);
+    font: 700 12px var(--font-label);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--label);
+  }
+
+  // HTML blocks are numbered like annexes ("Anexo 01 · tag")
+  & > .html-block {
+    counter-increment: anexo;
+    margin: 6px 0 20px;
+    background: var(--field);
+    border: 1px solid var(--ink);
+
+    &::before {
+      content: "Anexo " counter(anexo, decimal-leading-zero) " · " attr(data-tag);
+      display: block;
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--ink);
+      background: var(--annex);
+      font: 700 13px/1.2 var(--font-label);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+  }
+
+  // a block whose extension is missing or broken: the reason, and the raw content underneath
+  & > .html-block-error {
+    border-color: var(--red);
+
+    &::before {
+      background: var(--red-wash);
+      color: var(--red);
+      border-bottom-color: var(--red);
+    }
+
+    .html-block-error-head {
+      padding: 8px 10px;
+      font: 400 14px var(--font-value);
+      color: var(--red);
+    }
+
+    details {
+      padding: 0 10px 8px;
+
+      summary {
+        cursor: pointer;
+        font: 700 12px var(--font-label);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--label);
+      }
+
+      pre {
+        margin: 6px 0 0;
+      }
+    }
+  }
+
+  &:focus-visible {
+    outline: none !important;
+  }
+}
+
+// ---- the first-steps document --------------------------------------------------------------------------------
+.document-dialog {
+  width: min(900px, 94vw);
+  height: 90%;
+}
+
+.document {
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 10px 32px 32px;
+  font-size: 16px;
+  line-height: 1.65;
+
+  > * { max-width: 680px; }
+  h1 { margin: 18px 0 10px; font-size: 32px; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; }
+  h2 { margin: 34px 0 10px; padding-bottom: 6px; font-size: 22px; font-weight: 800; border-bottom: 1px solid var(--ink); }
+  h3 { margin: 24px 0 8px; font-size: 18px; font-weight: 700; }
+  a { color: var(--stamp); text-underline-offset: 3px; }
+
+  img {
+    display: block;
+    max-width: 100%;
+    margin: 14px auto;
+    border: 1px solid var(--ink);
+  }
+
+  blockquote {
+    margin: 14px 0;
+    padding: 8px 0 8px 20px;
+    border-top: 1px dotted var(--rule);
+    border-bottom: 1px dotted var(--rule);
+    font-style: italic;
+    color: var(--label);
+
+    p { margin: 0; }
+  }
+
+  code {
+    padding: 1px 4px;
+    background: var(--annex);
+    font-family: var(--font-value);
+    font-size: 0.92em;
+  }
+
+  pre {
+    padding: 12px 14px;
+    overflow: auto;
+    background: var(--field);
+    border: 1px solid var(--rule);
+
+    code { background: none; padding: 0; }
+  }
+
+  table {
+    margin: 10px 0;
+    border: 1px solid var(--ink);
+    border-collapse: collapse;
+
+    th, td { padding: 5px 10px; border: 1px solid var(--rule); text-align: left; }
+    th { background: var(--annex); font: 700 12px var(--font-label); letter-spacing: 0.12em; text-transform: uppercase; color: var(--label); }
+  }
+}
+
+// ---- the extensions manager ----------------------------------------------------------------------------------
+.dialog.extension-dialog {
+  width: 90%;
+  height: 90%;
+  max-height: none;
+
+  .folder {
+    color: var(--label);
+  }
+
+  .head-actions {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+  }
+}
+
+.extension-body {
+  display: grid;
+  grid-template-columns: minmax(260px, 30%) 1fr;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.extension-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  overflow: auto;
+  border-right: 1px solid var(--ink);
+
+  h3 {
+    margin: 8px 0 0;
+  }
+}
+
+.extension-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px dotted var(--rule);
+
+  &.status-erro .extension-status,
+  &.status-precisa-do-modo-normal .extension-status,
+  &.status-não-respondeu .extension-status {
+    color: var(--red);
+  }
+
+  &.status-nova .extension-status {
+    color: var(--stamp);
+  }
+}
+
+.extension-info {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.extension-name {
+  font-weight: 700;
+}
+
+.extension-description {
+  font-size: 13px;
+  color: var(--label);
+}
+
+.extension-status {
+  font-size: 12px;
+  color: var(--label);
+  overflow-wrap: anywhere;
+}
+
+.extension-actions {
+  display: flex;
+  flex-wrap: wrap;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+}
+
+.builtin-list summary {
+  cursor: pointer;
+  margin: 8px 0 4px;
+}
+
+.extension-editor {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+
+  > .code-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    border: 0;
+  }
+
+  > .empty {
+    margin: auto;
+    color: var(--label);
+  }
+}
+
+// ---- the kit ------------------------------------------------------------------------------------------------
+lmp-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  line-height: 0;
+}
+
+lmp-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 4px 12px;
+  border: 1px solid var(--ink);
+  background: var(--field);
+  color: var(--ink);
+  font: 600 13px/1.2 var(--font-body);
+  cursor: pointer;
+  user-select: none;
+
+  &:hover:not([disabled]) {
+    background: var(--stamp-wash);
+  }
+
+  &[variant="primary"] {
+    background: var(--ink);
+    color: var(--field);
+  }
+
+  &[variant="danger"] {
+    border-color: var(--red);
+    color: var(--red);
+  }
+
+  &[variant="quiet"] {
+    border-color: transparent;
+    background: transparent;
+  }
+
+  &[disabled] {
+    border-color: var(--rule);
+    color: var(--rule);
+    cursor: not-allowed;
+  }
+}
+
+lmp-field {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+lmp-menu {
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+  padding: 4px 0;
+  background: var(--field);
+  border: 1px solid var(--ink);
+}
+
+lmp-modal {
+  display: flex;
+  flex-direction: column;
+  background: var(--field);
+  border: 1px solid var(--ink);
+}
+
+}

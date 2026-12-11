@@ -8,11 +8,13 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lumpy</title>
+  <!-- a ordem das camadas de CSS: o app vence o vendor, as extensões vencem o app (ideia 003) -->
+  <style>@layer vendor, app, extensions;</style>
 </head>
 
 <body>
   <div id="stackedit"></div>
-  <script type="module" src="/src/main.ts"></script>
+  <script type="module" src="/src/app/main.ts"></script>
 </body>
 
 </html>

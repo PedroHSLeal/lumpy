@@ -32,7 +32,8 @@ test("Extensões cria .lumpy/ com uma extensão inicial quando o workspace não 
     assert.equal(await app.listVault(page, ".lumpy"), null);
     const dialog = await openExtensions(page);
 
-    const files = await app.listVault(page, ".lumpy");
+    // extensions.json holds the app's decisions about extensions (idea 003); it is not an extension
+    const files = (await app.listVault(page, ".lumpy")).filter(f => f != "extensions.json");
     assert.equal(files.length, 1, "uma extensão inicial");
     await dialog.getByText(files[0], { exact: true }).waitFor();
     assert.deepEqual(errors, []);
@@ -79,7 +80,8 @@ test("Novo Arquivo e Nova Pasta dentro de Extensões criam entradas em .lumpy/",
     await submitName(page, "Nova pasta", "modulos");
     await dialog.getByText("modulos", { exact: true }).waitFor();
 
-    assert.deepEqual(await app.listVault(page, ".lumpy"), [counterFile, "modulos/", "outra.js"].sort());
+    const lumpy = (await app.listVault(page, ".lumpy")).filter(f => f != "extensions.json"); // the decisions file (idea 003)
+    assert.deepEqual(lumpy, [counterFile, "modulos/", "outra.js"].sort());
     assert.deepEqual(errors, []);
   } finally { await close(); }
 });

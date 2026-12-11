@@ -1,3 +1,5 @@
+// estilos do app, na camada `app`: as extensões (camada `extensions`) vencem sem !important (ideia 003)
+@layer app {
 // Repartição: o app como um formulário impresso. Direção em .impeccable/surfaces/src-app-vue.md;
 // o visual anterior está arquivado em docs/design/baseline-friendly-ghost/.
 
@@ -353,4 +355,5 @@ input[type="text"] {
     grid-template-columns: 1fr;
     gap: 6px;
   }
+}
 }

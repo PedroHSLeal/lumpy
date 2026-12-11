@@ -70,6 +70,23 @@ const stubPicker = (files) => {
 
 let server, browser;
 
+/**
+ * Seeded extensions count as already decided (on, normal mode), so the first-sight prompt doesn't block them:
+ * adds `.lumpy/extensions.json` for every extension in `.lumpy/` unless the vault brings its own (idea 003).
+ */
+function withDecisions(vault) {
+  if (!Object.keys(vault).some(p => p.startsWith(".lumpy/")) || ".lumpy/extensions.json" in vault) return vault;
+  const ids = new Set();
+  for (const path of Object.keys(vault)) {
+    const [, first, ...rest] = path.split("/");
+    if (path.split("/")[0] != ".lumpy") continue;
+    if (rest.length && first != "data" && vault[`.lumpy/${first}/index.js`] != undefined) ids.add(first);
+    if (!rest.length && first.endsWith(".js")) ids.add(first.slice(0, -3));
+  }
+  const extensions = Object.fromEntries([...ids].map(id => [id, { enabled: true, mode: "inherit" }]));
+  return { ...vault, ".lumpy/extensions.json": JSON.stringify({ sandboxByDefault: false, extensions }, null, 2) + "\n" };
+}
+
 /** Call once at the top of a spec file. Returns helpers bound to the shared server/browser. */
 export function useApp() {
   before(async () => {
@@ -81,7 +98,8 @@ export function useApp() {
 
   return {
     /** Fresh page on the Welcome screen. `vault` seeds the folder the picker returns; `viewport` sizes the page (mobile mode is ≤ 560px wide). */
-    async open({ vault = DEFAULT_VAULT, viewport = { width: 1200, height: 800 } } = {}) {
+    async open({ vault = DEFAULT_VAULT, viewport = { width: 1200, height: 800 }, decided = true } = {}) {
+      vault = decided ? withDecisions(vault) : vault;
       const ctx = await browser.newContext({ viewport });
       // specs run offline: anything not served by the dev server (fonts, unpkg imports in extensions) gets an empty answer
       await ctx.route(url => url.hostname != "localhost", route => route.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
