@@ -3,7 +3,7 @@
 // code editor, where saving reloads the extension that owns the file (no page reload).
 import starterExtension from "@/templates/starter-extension.js?raw";
 import { el } from "../dom";
-import { runtime, type Builtin } from "../extensions/runtime";
+import { runtime, sandboxByDefault, type Builtin } from "../extensions/runtime";
 import { commands } from "../extensions/registry";
 import { extensionsStore, extensionsChanged, type ExtensionRecord } from "../stores/extensions";
 import { isMobile } from "../stores/ui";
@@ -111,6 +111,20 @@ export const managerBuiltin: Builtin = {
             const builtin = runtime.builtins().find(b => b.id == record.id);
             const on = record.status != "desligada" && record.status != "nova";
             const actions: (HTMLElement | false)[] = [];
+            if (!record.builtin && record.status != "nova") {
+              const mode = el("select", {
+                attrs: { "aria-label": `Modo de ${record.name}` },
+                on: { change: (event: Event) => void runtime.setMode(record.id, (event.target as HTMLSelectElement).value as any) },
+              }, [["inherit", "Seguir o workspace"], ["normal", "Normal"], ["sandbox", "Sandbox"]].map(([value, label]) =>
+                el("option", { attrs: { value, selected: (record.mode ?? "inherit") == value }, text: label }))) as HTMLSelectElement;
+              actions.push(mode);
+            }
+            if (record.status == "aguardando aprovação") {
+              actions.push(el("button", { text: "Revisar permissões", on: { click: () => void runtime.reload(record.id, { interactive: true }) } }));
+            }
+            if (record.status == "precisa do modo normal") {
+              actions.push(el("button", { text: "Ligar em modo normal", on: { click: () => void runtime.setEnabled(record.id, true, "normal") } }));
+            }
             if (record.status == "nova") {
               actions.push(
                 el("button", { text: "Ligar", on: { click: () => void runtime.setEnabled(record.id, true, "inherit") } }),
@@ -130,11 +144,20 @@ export const managerBuiltin: Builtin = {
               el("div", { class: "extension-info" },
                 el("span", { class: "extension-name", text: record.name }),
                 record.description && el("span", { class: "extension-description", text: record.description }),
-                el("span", { class: "value extension-status", text: statusText(record) })),
+                el("span", { class: "value extension-status", text: statusText(record) + (record.sandboxed && record.status == "carregada" ? " · sandbox" : "") }),
+                record.sandboxed && record.permissions?.length
+                  ? el("span", { class: "extension-permissions", text: `Permissões: ${record.permissions.join(", ")}` })
+                  : null),
               el("div", { class: "extension-actions" }, actions));
           };
           const users = records.filter(r => !r.builtin);
+          const byDefault = el("input", {
+            attrs: { type: "checkbox", role: "switch", "aria-label": "Rodar extensões em sandbox por padrão" },
+            on: { change: (event: Event) => void runtime.setSandboxByDefault((event.target as HTMLInputElement).checked) },
+          }) as HTMLInputElement;
+          byDefault.checked = sandboxByDefault();
           list.replaceChildren(
+            el("label", { class: "sandbox-default" }, byDefault, " Rodar extensões em sandbox por padrão"),
             el("h3", { class: "label", text: "Suas extensões" }),
             users.length ? el("div", {}, users.map(row)) : el("p", { class: "dialog-hint", text: "Nenhuma extensão em .lumpy/ ainda." }),
             el("p", { class: "dialog-hint normal-mode-note", text: NORMAL_MODE_NOTE }),

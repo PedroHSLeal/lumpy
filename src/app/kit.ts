@@ -25,7 +25,7 @@ export function defineKit(iconSets: IconSet[]) {
   };
 
   define("lmp-icon", class extends HTMLElement {
-    static observedAttributes = ["name", "size", "width", "height"];
+    static get observedAttributes() { return ["name", "size", "width", "height"]; }
     connectedCallback() { this.render(); }
     attributeChangedCallback() { if (this.isConnected) this.render(); }
     render() {
@@ -41,7 +41,7 @@ export function defineKit(iconSets: IconSet[]) {
   });
 
   define("lmp-button", class extends HTMLElement {
-    static observedAttributes = ["disabled"];
+    static get observedAttributes() { return ["disabled"]; }
     constructor() {
       super();
       this.addEventListener("keydown", (event) => {

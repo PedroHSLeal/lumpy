@@ -159,6 +159,16 @@ export class BlockView implements NodeView {
     }
   }
 
+  /** The final flush of a sandboxed block (asked of its box); null when it doesn't answer. */
+  async flushAsync(): Promise<string | null> {
+    const definition = this.tag ? blocks.get(this.tag) : undefined;
+    if (!definition?.toMarkdownAsync || !this.element || this.initFailed) return null;
+    try {
+      const result = await Promise.race([definition.toMarkdownAsync(this.element), new Promise(r => setTimeout(() => r(null), 1000))]);
+      return result == null ? null : String(result);
+    } catch { return null; }
+  }
+
   /** The tag's extension changed (loaded, reloaded or unloaded): capture with the old code, re-render. */
   reloadWith(previous: { owner: string, toMarkdown?: (container: HTMLElement, element: HTMLElement) => unknown } | undefined) {
     // capture with the old code only from a block that initialised fine, of an extension that didn't fail
@@ -191,19 +201,26 @@ blocksChanged.on("change", ({ tag, previous }) => {
   if (previous && !blocks.get(tag)) {
     const record = extensionsStore.get(previous.owner);
     if (record?.status == "erro") failures.set(tag, `a extensão falhou — ${record.error ?? "erro"}`);
+    else if (record?.status == "não respondeu") failures.set(tag, "a extensão não respondeu");
+    else if (record?.status == "precisa do modo normal") failures.set(tag, `a extensão precisa do modo normal (${record.error})`);
+    else if (record?.status == "carregando") failures.set(tag, "a extensão está recarregando");
+    else failures.delete(tag);
   }
   for (const view of [...live]) if (view.tag == tag) view.reloadWith(previous);
 });
 
 /** Before saving: write every live block's flushed markdown into the document of `view`. */
-export function flushBlocks(view: EditorView) {
-  let tr = view.state.tr;
-  let changed = false;
+export async function flushBlocks(view: EditorView) {
+  const flushed = new Map<BlockView, string | null>();
   for (const block of live) {
     if ((block as any).view != view) continue;
+    flushed.set(block, block.flush() ?? await block.flushAsync());
+  }
+  let tr = view.state.tr;
+  let changed = false;
+  for (const [block, markdown] of flushed) {
     const pos = (block as any).getPos() as number | undefined;
     if (pos == undefined) continue;
-    const markdown = block.flush();
     if (markdown == null || markdown === block.node.attrs.markdown) continue;
     tr = tr.setNodeMarkup(pos, undefined, { ...block.node.attrs, markdown });
     changed = true;

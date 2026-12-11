@@ -15,7 +15,7 @@
     "perf:pm": "node scripts/pm-perf/run.mjs",
     "postinstall": "patch-package",
     "verify": "node scripts/verify/run.mjs",
-    "test:e2e": "node --test --test-reporter=spec \"e2e/*.e2e.mjs\"",
+    "test:e2e": "node --test --test-concurrency=6 --test-reporter=spec \"e2e/*.e2e.mjs\"",
     "ideas": "node scripts/idea-loop/run.mjs"
   },
   "dependencies": {

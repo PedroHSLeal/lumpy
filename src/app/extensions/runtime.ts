@@ -5,11 +5,15 @@
 // are ES modules: a `.js` file directly in `.lumpy/` (id = file name without `.js`) or a folder directly in
 // `.lumpy/` with an `index.js` (id = folder name). `.lumpy/data/` holds private data folders and never runs.
 import { appEvents } from "../events";
-import { extensionsStore, type Decision, type ExtensionMode, type ExtensionsFile } from "../stores/extensions";
+import { extensionsStore, type Decision, type ExtensionMode, type ExtensionRecord, type ExtensionsFile } from "../stores/extensions";
 import { workspace, EXTENSION_FOLDER, type TreeFolder } from "../stores/workspace";
 import { createHost, NormalModeOnlyError, type Host } from "./host";
 import { getLoader, type LoadedModule } from "./loader";
 import { modals, onFailure, services, servicesChanged, undoAll } from "./registry";
+import {
+  answersOnProbation, approvalDialog, describePermissions, isEmpty, markUnresponsive, normalizePermissions, probe,
+  samePermissions, setHangHandler, startSandboxed,
+} from "../sandbox/sandboxed";
 
 export type Builtin = {
   id: string,
@@ -139,7 +143,7 @@ async function loadBuiltin(builtin: Builtin) {
   }
 }
 
-async function loadUser(found: Discovered, files?: Map<string, string>) {
+async function loadUser(found: Discovered, files?: Map<string, string>, interactive = false) {
   if (loaded.has(found.id)) return;
   const decision = decisions.extensions[found.id];
   const record = {
@@ -148,10 +152,7 @@ async function loadUser(found: Discovered, files?: Map<string, string>) {
   };
   if (!decision) return extensionsStore.set({ ...record, status: "nova" });
   if (!decision.enabled) return extensionsStore.set({ ...record, status: "desligada" });
-  if (effectiveMode(found.id) == "sandbox") {
-    // the sandbox arrives in build step 6
-    return extensionsStore.set({ ...record, status: "erro", error: "o modo sandbox ainda não está disponível" });
-  }
+  if (effectiveMode(found.id) == "sandbox") return loadSandboxed(found, record, files, interactive);
   extensionsStore.set({ ...record, status: "carregando" });
   const entry: Loaded = { id: found.id, builtin: false };
   loaded.set(found.id, entry);
@@ -172,7 +173,48 @@ async function loadUser(found: Discovered, files?: Map<string, string>) {
     extensionsStore.update(found.id, { status: "carregada" });
     appEvents.emit("extension-loaded", { id: found.id });
   } catch (error) {
-    await fail(found.id, error);
+    // already unloaded: it failed (and was marked) while loading; this is only the echo of that
+    if (loaded.has(found.id)) await fail(found.id, error);
+  } finally {
+    done();
+  }
+}
+
+/** A sandboxed user extension: read its permissions in a box with nothing granted, ask, then start its boxes. */
+async function loadSandboxed(found: Discovered, record: Omit<ExtensionRecord, "status">, files: Map<string, string> | undefined, interactive: boolean) {
+  extensionsStore.set({ ...record, status: "carregando", sandboxed: true });
+  const entry: Loaded = { id: found.id, builtin: false };
+  loaded.set(found.id, entry);
+  const done = pending(found.id);
+  try {
+    const sources = Object.fromEntries(files ?? await readConfigFiles());
+    const { permissions, meta } = await probe(sources, found.entry);
+    const name = String(meta?.name ?? found.id);
+    extensionsStore.update(found.id, { name, description: String(meta?.description ?? "") });
+    const decision = decisions.extensions[found.id];
+    const granted = normalizePermissions(decision?.granted);
+    if (!isEmpty(permissions) && !samePermissions(permissions, granted)) {
+      // declared permissions the user hasn't approved (new, or changed since): ask, or wait in the manager
+      loaded.delete(found.id);
+      extensionsStore.update(found.id, { status: "aguardando aprovação", permissions: describePermissions(permissions) });
+      if (!interactive) return;
+      if (await approvalDialog(name, permissions)) {
+        decisions.extensions[found.id] = { ...decisions.extensions[found.id], enabled: true, mode: decisions.extensions[found.id]?.mode ?? "sandbox", granted: permissions as Record<string, unknown> };
+        await writeDecisions();
+        done();
+        return loadSandboxed(found, record, files, false);
+      }
+      await runtime.setEnabled(found.id, false);
+      return;
+    }
+    extensionsStore.update(found.id, { permissions: describePermissions(granted) });
+    await startSandboxed(found.id, name, sources, found.entry, isEmpty(permissions) ? {} : granted);
+    if (!loaded.has(found.id)) return;
+    extensionsStore.update(found.id, { status: "carregada" });
+    appEvents.emit("extension-loaded", { id: found.id });
+  } catch (error) {
+    // already unloaded: it failed (and was marked) while loading; this is only the echo of that
+    if (loaded.has(found.id)) await fail(found.id, error);
   } finally {
     done();
   }
@@ -218,8 +260,12 @@ export async function fail(id: string, error: unknown) {
   const message = errorMessage(error);
   console.error(`[lumpy] extensão ${id} falhou:`, error);
   // the status first: what redraws while the registrations are undone (blocks, views) can say why
-  if (error instanceof NormalModeOnlyError) {
-    extensionsStore.update(id, { status: "precisa do modo normal", error: error.call });
+  // a normal-only call, made here or inside a sandbox box (the error crossed as a message)
+  const call = error instanceof NormalModeOnlyError ? error.call : (error as any)?.name == "NormalModeOnlyError" ? String((error as any).call ?? message) : null;
+  if (message == "a extensão não respondeu") {
+    extensionsStore.update(id, { status: "não respondeu", error: message });
+  } else if (call) {
+    extensionsStore.update(id, { status: "precisa do modo normal", error: call });
   } else {
     extensionsStore.update(id, { status: "erro", error: message });
   }
@@ -241,6 +287,38 @@ function scheduleServiceCheck() {
   }, 0);
 }
 servicesChanged.on("provided", () => scheduleServiceCheck());
+
+// ── liveness: recover from a sandbox box that stopped answering (see sandbox/sandboxed.ts) ──
+
+let unidentifiedHangs = 0;
+setHangHandler(async (ids) => {
+  // every box shares one process: tear them all down, then restart one at a time on probation
+  for (const id of ids) extensionsStore.update(id, { status: "carregando" });
+  for (const id of [...ids].reverse()) await unload(id);
+  await new Promise(r => setTimeout(r, 300));
+  const healthy: string[] = [];
+  let culprit: string | null = null;
+  for (const id of ids) {
+    extensionsStore.update(id, { status: "carregando" });
+    await runtime.reload(id);
+    // it didn't even answer its restart (already marked "não respondeu" and unloaded)
+    if (extensionsStore.get(id)?.status == "não respondeu") { culprit = id; continue; }
+    if (await answersOnProbation(id)) { healthy.push(id); continue; }
+    culprit = id;
+    markUnresponsive(id);
+    for (const other of [...healthy, id].reverse()) await unload(other);
+    markUnresponsive(id);
+    await new Promise(r => setTimeout(r, 300));
+    for (const other of healthy) await runtime.reload(other);
+  }
+  if (culprit) { unidentifiedHangs = 0; return; }
+  // nobody hung on probation (a loop that starts later): after a second time, stop them all
+  if (++unidentifiedHangs >= 2) {
+    unidentifiedHangs = 0;
+    for (const id of ids) markUnresponsive(id);
+    for (const id of [...ids].reverse()) await unload(id);
+  }
+});
 
 // ── public API ──
 
@@ -274,14 +352,24 @@ export const runtime = {
     await Promise.all(found.map(f => loadUser(f, files)));
   },
 
-  async reload(id: string) {
+  /** Reload one extension; `interactive` (a user action) may open the permissions dialog. */
+  async reload(id: string, { interactive = false } = {}) {
     const builtin = builtins.find(b => b.id == id);
     await unload(id);
     if (builtin) return loadBuiltin(builtin);
     await workspace.reload(false);
     const found = discover().find(f => f.id == id);
-    if (found) await loadUser(found);
+    if (found) await loadUser(found, undefined, interactive);
     else extensionsStore.remove(id);
+  },
+
+  /** Change a user extension's mode (inherit, normal, sandbox) and reload it. */
+  async setMode(id: string, mode: ExtensionMode) {
+    const previous = decisions.extensions[id];
+    decisions.extensions[id] = { ...previous, enabled: previous?.enabled ?? true, mode };
+    await writeDecisions();
+    extensionsStore.update(id, { mode });
+    if (decisions.extensions[id].enabled) await runtime.reload(id, { interactive: true });
   },
 
   /** "Recarregar extensões": reload every extension and pick up files added, changed or removed outside. */
@@ -312,7 +400,7 @@ export const runtime = {
       return;
     }
     extensionsStore.update(id, { mode: decisions.extensions[id].mode });
-    await runtime.reload(id);
+    await runtime.reload(id, { interactive: true });
   },
 
   async setSandboxByDefault(value: boolean) {

@@ -17,8 +17,11 @@ export type ExtensionRecord = {
   error?: string,
   /** For user extensions: the files that belong to it (paths relative to the workspace). */
   files: string[],
-  /** Effective mode for user extensions. */
+  /** The mode chosen for a user extension. */
   mode?: ExtensionMode,
+  /** Sandboxed: whether it runs in a box now, and its granted permissions in Portuguese. */
+  sandboxed?: boolean,
+  permissions?: string[],
 };
 
 export type Decision = { enabled: boolean, mode: ExtensionMode, granted?: Record<string, unknown> };

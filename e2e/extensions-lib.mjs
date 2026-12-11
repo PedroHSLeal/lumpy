@@ -60,3 +60,28 @@ export async function replaceInEditor(page, dialog, text) {
   await page.keyboard.insertText(text);
   await page.keyboard.press("Control+S");
 }
+
+/** What sandbox boxes show: one FrameLocator per box on the page (a box is a frame inside a wrapper frame). */
+export async function boxes(page) {
+  const wrappers = page.getByTitle("extensão em sandbox");
+  const out = [];
+  for (let i = 0; i < await wrappers.count(); i++) out.push(wrappers.nth(i).contentFrame().getByTitle("conteúdo da extensão").contentFrame());
+  return out;
+}
+
+/** Wait until some box shows `text`; returns that box's FrameLocator (or null). */
+export async function boxShowing(page, text, timeout = 8000) {
+  for (const until = Date.now() + timeout; Date.now() < until; await page.waitForTimeout(150)) {
+    for (const box of await boxes(page)) {
+      if (await box.getByText(text).count().catch(() => 0)) return box;
+    }
+  }
+  return null;
+}
+
+/** `.lumpy/extensions.json` deciding each id: { id: "sandbox" | "normal" | "inherit" | false }. */
+export function decisionsFile(map, { sandboxByDefault = false, granted = {} } = {}) {
+  const extensions = Object.fromEntries(Object.entries(map).map(([id, mode]) =>
+    [id, mode === false ? { enabled: false, mode: "inherit" } : { enabled: true, mode, ...(granted[id] ? { granted: granted[id] } : {}) }]));
+  return { ".lumpy/extensions.json": JSON.stringify({ sandboxByDefault, extensions }, null, 2) };
+}

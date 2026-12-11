@@ -143,7 +143,7 @@ export function activeEditor() { return current; }
 /** The markdown of the active editor (unsaved edits included). */
 async function getMarkdown(): Promise<string> {
   if (!current) throw new Error("nenhuma nota aberta no editor");
-  flushBlocks(current.view);
+  await flushBlocks(current.view);
   return composition.markdown.serialize(current.view.state.doc);
 }
 
@@ -195,7 +195,7 @@ async function rebuild() {
   const previous = composition;
   const next = compose(editorRegistrations.all());
   const serialized = new Map<string, { markdown: string, selection: { anchor: number, head: number } }>();
-  if (current) flushBlocks(current.view);
+  if (current) await flushBlocks(current.view);
   for (const [path, state] of states) {
     const live = current?.path == path ? current.view.state : state;
     serialized.set(path, { markdown: previous.markdown.serialize(live.doc), selection: { anchor: live.selection.anchor, head: live.selection.head } });

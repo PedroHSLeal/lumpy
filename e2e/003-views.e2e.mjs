@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { useApp, editor, entry, menu, typeAtEndOf } from "./lib.mjs";
-import { vaultWith } from "./extensions-lib.mjs";
+import { vaultWith, eventually } from "./extensions-lib.mjs";
 
 const app = useApp();
 
@@ -109,7 +109,9 @@ test("o CSS de uma extensão vence o do app sem !important", async () => {
     await entry(page, "README.md").click();
     const header = page.getByText("Modificado", { exact: true });
     await header.waitFor();
-    assert.equal(await header.evaluate(e => getComputedStyle(e).color), "rgb(4, 5, 6)");
+    // the header redraws once the note's modified time arrives: read the colour of the element that stays
+    const color = await eventually(page, () => header.evaluate(e => getComputedStyle(e).color).then(c => c == "rgb(4, 5, 6)" && c, () => null));
+    assert.equal(color, "rgb(4, 5, 6)");
     assert.deepEqual(errors, []);
   } finally { await close(); }
 });

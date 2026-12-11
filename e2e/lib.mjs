@@ -92,7 +92,9 @@ export function useApp() {
   before(async () => {
     server = await createServer({ server: { port: 0, strictPort: false }, logLevel: "error" });
     await server.listen();
-    browser = await chromium.launch({ headless: !process.env.HEADED });
+    // full Chromium, not the headless shell: only it puts sandboxed iframes in their own process (idea 003's
+    // sandbox: with the shell, a looping box freezes the app page itself)
+    browser = await chromium.launch({ channel: "chromium", headless: !process.env.HEADED });
   });
   after(async () => { await browser?.close(); await server?.close(); });
 
@@ -102,7 +104,8 @@ export function useApp() {
       vault = decided ? withDecisions(vault) : vault;
       const ctx = await browser.newContext({ viewport });
       // specs run offline: anything not served by the dev server (fonts, unpkg imports in extensions) gets an empty answer
-      await ctx.route(url => url.hostname != "localhost", route => route.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
+      // (loopback addresses stay real: the sandbox specs run local servers that must or must not be reached)
+      await ctx.route(url => !["localhost", "127.0.0.1"].includes(url.hostname), route => route.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
       await ctx.addInitScript(stubPicker, vault);
       const page = await ctx.newPage();
       const errors = [];

@@ -173,16 +173,23 @@ export function bindRegion(region: Region, container: HTMLElement) {
     for (const [entry, m] of mounted) {
       if (!visible.includes(entry)) { m.cleanup(); m.element.remove(); mounted.delete(entry); }
     }
+    const fresh: ViewEntry[] = [];
     for (const entry of visible) {
       if (mounted.has(entry)) continue;
       const element = document.createElement("div");
       element.className = "view";
       element.dataset.view = entry.id;
-      const ctx: MountContext = { channel: openChannel(entry.owner, "view", entry.id), extension: entry.owner };
-      mounted.set(entry, { element, cleanup: mountGuarded(entry.owner, `view ${entry.id}`, entry.mount, element, ctx) });
+      mounted.set(entry, { element, cleanup: () => { } });
+      fresh.push(entry);
     }
-    // order
+    // order, then mount: a view mounts into a container that is already in the page
     for (const entry of visible) container.append(mounted.get(entry)!.element);
+    for (const entry of fresh) {
+      const m = mounted.get(entry);
+      if (!m) continue;
+      const ctx: MountContext = { channel: openChannel(entry.owner, "view", entry.id), extension: entry.owner };
+      m.cleanup = mountGuarded(entry.owner, `view ${entry.id}`, entry.mount, m.element, ctx);
+    }
     container.classList.toggle("empty", visible.length == 0);
   };
 
@@ -294,7 +301,13 @@ export const menus = {
 
 // ── modals ──
 
-export type ModalOptions = { label?: string, role?: "dialog" | "alertdialog", class?: string, dismissable?: boolean, header?: string };
+export type ModalOptions = {
+  label?: string, role?: "dialog" | "alertdialog", class?: string, dismissable?: boolean,
+  /** A header the app draws (a sandboxed extension's name). */
+  header?: string,
+  /** Open beneath the app's own dialogs (sandboxed extensions: never over the manager or a permission dialog). */
+  below?: boolean,
+};
 export type ModalHandle = { close(): void, element: HTMLElement };
 
 let modalLayer: HTMLElement | null = null;
@@ -314,7 +327,8 @@ export const modals = {
     dialog.setAttribute("aria-modal", "true");
     if (options.label) dialog.setAttribute("aria-label", options.label);
     scrim.append(dialog);
-    modalLayer.append(scrim);
+    if (options.below) modalLayer.prepend(scrim);
+    else modalLayer.append(scrim);
 
     let closed = false;
     let cleanup = () => { };
@@ -452,6 +466,8 @@ export type BlockDefinition = {
   tag: string,
   init: (element: HTMLElement, content: string, ctx: MountContext) => MaybeCleanup,
   toMarkdown?: (container: HTMLElement, element: HTMLElement) => unknown,
+  /** Sandboxed blocks: the final flush, asked of the box before saving (it answers or the pushed markdown stays). */
+  toMarkdownAsync?: (element: HTMLElement) => Promise<unknown> | undefined,
   toHtml?: (...args: any[]) => unknown,
 };
 type BlockEntry = BlockDefinition & { owner: string };

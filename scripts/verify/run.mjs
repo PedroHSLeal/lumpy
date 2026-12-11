@@ -41,7 +41,9 @@ step("type errors in src/ (ratchet)", () => {
 });
 
 if (!args.has("--skip-e2e")) step("browser specs (e2e/*.e2e.mjs)", () => {
-  const r = run("node", ["--test", "--test-reporter=spec", "\"e2e/*.e2e.mjs\""]);
+  // at most 6 spec files at a time: each starts its own dev server and a full Chromium (idea 003's sandbox
+  // specs are timing-sensitive, and 20+ at once starve each other)
+  const r = run("node", ["--test", "--test-concurrency=6", "--test-reporter=spec", "\"e2e/*.e2e.mjs\""]);
   return [r.status === 0, r.stdout + r.stderr];
 });
 
