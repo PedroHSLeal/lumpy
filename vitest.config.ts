@@ -7,7 +7,8 @@ export default mergeConfig(
   defineConfig({
     test: {
       environment: 'happy-dom',
-      exclude: [...configDefaults.exclude, 'e2e/**'],
+      // playground suites are node:test (run with `node --test playground/<x>/tests/`), not vitest
+      exclude: [...configDefaults.exclude, 'e2e/**', 'playground/**'],
       root: fileURLToPath(new URL('./', import.meta.url)),
     },
   }),

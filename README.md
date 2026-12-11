@@ -67,13 +67,13 @@ Crie pastas e arquivos pelo menu **Projeto**. Clique com o botão direito num it
 
 ### 6. Estenda com as suas extensões
 
-Scripts guardados na pasta `.lumpy/` do workspace registram **tags HTML personalizadas**, e o editor desenha essas tags dentro das notas. Elas são editadas no próprio app, em **Projeto → Extensões**.
+O próprio Lumpy é feito de extensões, e as suas (módulos JavaScript na pasta `.lumpy/` do workspace) podem acrescentar, trocar ou esconder qualquer parte da interface: views, comandos, menus, estilos, tipos de arquivo, blocos HTML dentro das notas e o próprio editor. Elas são editadas no app, em **Projeto → Extensões**, e salvar recarrega a extensão na hora, sem recarregar a página.
 
 ![Extensões: bloco personalizado e editor de extensões](docs/guia/gifs/07-extensoes.gif)
 
 [Detalhes →](docs/guia/06-extensoes.md)
 
-> ⚠️ Extensões rodam **sem isolamento**, com acesso total à página e à pasta aberta. Só abra workspaces com extensões em que você confia.
+> ⚠️ No modo normal, uma extensão tem acesso total à página e à pasta aberta. Qualquer extensão pode rodar **em sandbox**, isolada, só com as permissões que você aprovar; e uma extensão que chega sem você ter decidido fica desligada até você escolher.
 
 ## Rodar localmente
 

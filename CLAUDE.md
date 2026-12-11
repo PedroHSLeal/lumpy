@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-**Lumpy** (package name `stack-and-ditto`) — a browser-only, Obsidian-inspired markdown editor built with Vue 3 + Vite + TypeScript. There is no backend: the user picks a local folder with the File System Access API and the app reads/writes it directly. Deployed to GitHub Pages under base `/lumpy/`.
+**Lumpy** (package name `stack-and-ditto`) — a browser-only, Obsidian-inspired markdown editor in plain DOM + TypeScript + Vite (no UI framework; idea 003, ADR 0001). There is no backend: the user picks a local folder with the File System Access API and the app reads/writes it directly. Deployed to GitHub Pages under base `/lumpy/`.
 
 `README.md` (Portuguese) is the roadmap/changelog of intent — it lists what is done and planned per version (v0.1, v0.2, study backlog). UI strings and many comments are Portuguese; code identifiers are English. Keep that split when adding features.
 
@@ -32,49 +32,26 @@ There is no lint script; `prettier` is installed but unconfigured. `.editorconfi
 
 ## Architecture
 
-### Filesystem abstraction (the backbone)
+### The interface is made of extensions (idea 003, ADR 0001/0002)
 
-`useFileSystem(impl)` in `src/services/file-system/index.ts` picks one of two backends, both of which expose only `openDirectory()` and `buildDirectoryStructure()`:
+Everything lives in `src/app/`. `main.ts` (the entry `index.html` loads) puts vendor CSS in the `vendor` cascade layer, defines the component kit, builds the shell and loads the **built-in extensions** (`builtins/index.ts`, in load order). User extensions load when a workspace opens. The cascade-layer order `vendor, app, extensions` is declared first in `index.html`; `src/main.scss` and `src/app/styles/*.scss` are in `@layer app`, so extension CSS wins without `!important`.
 
-- **`"physical"`** (`fsa/`) — `showDirectoryPicker({ mode: "readwrite" })`, real WICG File System Access handles.
-- **`"inMemory"`** (`in-memory/`) — hand-rolled objects cast to `FileSystemDirectoryHandle` / `FileSystemFileHandle`, built from a JSON `Structure` (`json-structure.ts`). Used by the Welcome "tour" path and as the test double for the FSA API.
+- **Shell** (`shell.ts`): fixed regions `topbar`, `rail`, `note-header`, `editor-toolbar`, `status`, `welcome`, plus the editor area (the active file's file view) and the modal layer. It only lays them out; everything inside comes from extensions. The workspace appears when `workspace-opened` fires (after its extensions loaded, capped at 3 s).
+- **Stores** (`stores/`): plain module objects. `workspace` (root handle, tree, `.lumpy` tree, and every file operation with workspace-relative paths; each change rebuilds the tree and fires `tree-changed`), `notes` (open notes, active, dirty, save times/errors, and the bridge the active file view registers), `extensions` (records and statuses), `ui` (rail open). App events are in `events.ts` (`workspace-opened`, `tree-changed`, `note-*`, `extension-*`).
+- **Runtime** (`extensions/runtime.ts`): discovers, loads, unloads, reloads, enables and disables extensions; contains failures (`fail` marks the status first, then unloads); resolves services (users unload before their provider and come back with it; a `use()` nothing will answer, missing provider or cycle, fails with "precisa de `nome`, que nenhuma extensão fornece"); reads/writes `.lumpy/extensions.json` (`{ sandboxByDefault, extensions: { id: { enabled, mode, granted } } }`). No entry = "nova": not loaded until the user decides. Below 560px user extensions don't load.
+- **Registry** (`extensions/registry.ts`): views (same id stacks, `remove` hides), commands (+ shortcuts), menus (`projeto`, `arquivo`, `file-context`, `folder-context`), modals, styles, design tokens (typed, `url()` refused), file views (`"*"` is the code view), HTML blocks, editor registrations, services, channels. **Every registration is recorded in a ledger under its owner and undone on unload.**
+- **Host** (`extensions/host.ts`): what an extension's default export receives; a thin layer over the registry with the owner bound. Its types for extension authors are `extensions/host-types.d.ts`, injected into Monaco. Built-ins use the same host (and may also import app modules).
+- **ESM loader** (`extensions/loader-core.js`, plain JS imported `?raw` so the same text runs in the page and inside a sandbox box): relative specifiers are rewritten to per-load bare names, files become blob URLs, a runtime import map maps names → URLs. Names (not URLs) are what make circular imports work; a new load id per reload makes new code win.
+- **Built-ins** (`builtins/`): `dialogs` (provided as the `dialogs` service; dialogs take an `apply` and close after it finishes), `workspace` (commands for every file/note action, menu entries), `topbar`, `open-notes`, `file-tree` (+ context menus), `formatting-toolbar`, `note-header`, `markdown-view`, `code-view`, `welcome` (keeps the `#welcome` id), `first-steps`, `tour` (OPFS sample workspace + driver.js), `extensions-manager` (required).
+- **Editor** (`editor/`): `editor.ts` composes the schema, markdown handlers, input rules, keymaps and plugins from the base plus every `editor.add`, and rebuilds open notes (via markdown, cursor kept, undo lost) when that set changes. It keeps **one `EditorState` per open note**, so switching notes keeps unsaved edits. `markdown.ts` holds the parse/serialize handler factories (same output as before). `blocks.ts` is the HTML block: the node keeps the raw block text; saving uses the extension's `toMarkdown` / pushed markdown only when it ran fine, else writes the raw text byte for byte; without a working extension the node view shows an error container. `commands.ts` are the toolbar commands (schema looked up at run time).
+- **Sandbox** (`sandbox/`): `box.ts` builds a box (iframe `sandbox="allow-scripts"`, opaque origin, `srcdoc` with CSP from granted hosts, WebRTC removed, tokens/fonts/kit) inside a same-origin wrapper frame with `frame-src 'none'` (that is what stops self-navigation). `messaging.ts` is the in-house `MessageChannel` layer (functions cross as revocable callbacks). `box-main.ts` runs inside every box: the `main` box runs the default export with a proxy host; view/file-view/block boxes re-run the module with a *capturing* host to find their `mount` (no shared memory with `main`: use `ctx.channel`). `sandboxed.ts` is the app side: permissions probe + approval dialog, the bridge that applies box calls through an ordinary host (same ledger), and liveness (all boxes share one process, so a hang tears all down and restarts them one at a time on probation).
+- **Kit** (`kit.ts`, `lmp-*` custom elements) and **`dom.ts`** (`el()`): both self-contained so they can be sent into boxes as source. Avoid class `static` fields there (a build could hoist a helper out of the function).
 
-Everything downstream speaks only the native handle interface, so a new backend just has to fake those handles convincingly. `src/services/file-system/utils/index.ts` (`useFileSystemManipulation()`) is backend-agnostic and holds *all* CRUD, path lookup and tree building:
+The old Vue-era services that remain (`services/prosemirror/index.ts`, `services/markdown/remark/`, `services/untrusted-code-extensions/` with only the old HTML-block registry) are **legacy, kept only for the paused benchmark** (`playground/pm-perf`, `scripts/pm-perf`). The app doesn't use them.
 
-- `getFiles()` walks a directory handle into a `CustomDirectory` tree, skipping `EXCLUDED_DIRECTORIES` (`.git`, `.obsidian`), and decorates each native `File` with `handle`, `directoryHandle`, `webkitRelativePath`, `extensionFile` getters via `Object.defineProperties` — that is what makes a `CustomFile` (`src/models/file-system.ts`).
-- `populateDirectory()` splits the `.lumpy` extension folder out of the tree into a separate `applicationDirectory`.
-- `findFileHandler` / `findDirectoryHandler` resolve `webkitRelativePath` strings back to tree nodes; paths are `rootName/a/b.md` and lookups strip the first segment.
+### Filesystem abstraction
 
-### State
-
-Pinia (`src/store/file-system.ts`) holds only three things: `originalHandler` (root handle, typed `unknown` — call sites cast `as any`), `directory` (the tree) and `configDirectory` (the `.lumpy` tree).
-
-Everything else that must be shared is a **module-level `shallowRef`/object inside a `useXxx()` factory** — see `services/opened-files` (unsaved-edit cache keyed by relative path) and `untrusted-code-extensions/registry/html-blocks.ts`. Follow that pattern: state declared *inside* the factory body is per-caller and silently breaks cross-component sharing (`untrusted-code-extensions/modules.ts` is the broken counter-example).
-
-`src/App.vue` is the orchestrator for every flow: opening/reloading a workspace, all file/directory CRUD, modal visibility, extension loading, tour wiring. After any mutation it calls `populateDirectory(false)`, which rebuilds the whole tree from disk — tree node identity is not stable across mutations, so never cache tree objects across a reload.
-
-### Editors
-
-`src/components/Editor.vue` dispatches on file extension: `.md` → the ProseMirror stack (`components/editors/prosemirror/*`), everything else → Monaco (`components/editors/monaco/Editor.vue`). Only ProseMirror content currently reaches the save path (`App.vue:saveFile` → `getProsemirrorText()`); Monaco's `change`/`save` emits have no listener.
-
-Monaco workers are wired in `src/monaco/workers.ts` (imported for side effects by `main.ts`), and `services/untrusted-code-extensions/index.d.ts` is injected into Monaco as an extra lib so extension authors get autocomplete for `registerHtmlBlock`/`getModule`.
-
-### Markdown ↔ ProseMirror round trip
-
-`src/services/markdown/remark/` — **the filenames lie**: `from-markdown-to-html.ts` is markdown → ProseMirror and `from-html-to-markdown.ts` is ProseMirror → markdown. Both go through `unified` + `@handlewithcare/remark-prosemirror` with per-node handlers, against the custom schema in `services/prosemirror/schema.ts` (adds `html_block`, `table`/`thead`/`tbody`/`tr`/`td`/`th` on top of a basic-schema-like spec).
-
-`services/prosemirror/index.ts` keeps a module-global `defaultView` (last mounted view wins) and builds state with input rules, keymaps, drop/gap cursor and the Shiki highlight plugin. `getProsemirrorText()` is the save serializer: ProseMirror exports each HTML block as the placeholder `</tag/>`, then `getProsemirrorText` scrapes the live DOM for elements carrying the namespaced attributes `stack-and-ditto:tag` / `stack-and-ditto:position`, calls each extension's `toMarkdown` hook, and substitutes the placeholders back. Any change to HTML-block handling has to touch all three places (schema, `from-html-to-markdown`, `getProsemirrorText`) plus `node-views/html-block.ts`.
-
-### Extension system ("untrusted code")
-
-Per-workspace folder `.lumpy/` (constant `EXTENSION_STRUCTURE.EXTENSION_FOLDER`), seeded with `index.js` from `src/templates/imports-template.js`. On workspace open, `App.vue:executeUntrustedScripts()`:
-
-- `.js` files → `scripts.ts`: comments stripped by regex, then `new Function("return async function(registerHtmlBlock, getModule) { ... }")` invoked with the registry and module getter.
-- `.mjs` files → `modules.ts`: wrapped in blob URLs so extension code can `await import()` them.
-
-Extensions register custom tags with `registerHtmlBlock({ htmlTag, init, toMarkdown, toHtml })`; `prosemirror/node-views/html-block.ts` then creates that element inside the document and `init`s it with the block's content. Tag/attribute parsing of the raw markdown lives in `prosemirror/tokens/html-tokens.ts`.
-
-Despite the name, **none of this is sandboxed** — extension code and HTML-block attributes run with full page privileges, in a page that holds read/write access to the user's chosen folder. `docs/untrusted-code/` records the design reasoning (Portuguese) and the open questions about ESM imports and custom elements.
+`src/services/file-system/` (`useFileSystem("physical" | "inMemory")`, `useFileSystemManipulation()`) predates the rewrite; the app now works on the directory handles directly through `stores/workspace.ts`. These services remain for the conformance suite and the legacy benchmark. The tour uses a real OPFS folder, not the in-memory fake.
 
 ### Playground harness
 
@@ -107,6 +84,9 @@ runFsaConformance({ name, createRoot, knownGaps });
 
 `knownGaps` lists the check ids a backend is known to fail; those run under `test.fails`, so the suite stays green while a gap is open and **goes red when the gap is fixed** — that is the signal to delete the id, not to re-green the test. Add a backend by adding a subject file, never by loosening a check. `memfs-reference.spec.ts` is a known-good reference subject (`memfs/node-to-fsa`) kept so that a failing check can be told apart from a wrong check; nothing in `src/` imports it. The hand-rolled in-memory fake currently declares 39 gaps — `docs/in-memory-fs-diagnosis.md` explains each one.
 
+
+**Browser specs** (`e2e/*.e2e.mjs`, node:test + Playwright, run by `npm run verify` 6 files at a time): `e2e/lib.mjs` starts a Vite server and **full Chromium** (`channel: "chromium"`; the headless shell doesn't isolate sandboxed iframes) per file, stubs the folder picker with an OPFS vault, answers every non-loopback request with an empty body (specs run offline; `localhost`/`127.0.0.1` stay real for the sandbox leak servers), and seeds `.lumpy/extensions.json` so seeded extensions count as decided (`open({ decided: false })` turns that off). Shared locators live in `lib.mjs` and `extensions-lib.mjs` (manager rows are `role=group` named by the extension; boxes are found with `boxes()`/`boxShowing()`). `002-*` characterize the interface (only `fixtures/extensions.mjs` is tied to the extension format); `003-*` cover the extension model and the sandbox. Specs use roles, names and visible text only, except the `.ProseMirror` surface and Monaco.
+
 ### Deploy
 
 `.github/workflows/deploy-gh-pages.yml` builds and publishes to GitHub Pages on pushes to the **`gh-pages`** branch (not `main`), using `npm run build-only` — type errors do not block a deploy.
@@ -137,7 +117,7 @@ Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root, created lazily. 
 
 ## Things to know before changing code
 
-- **`docs/code-review.md` is an audit of known bugs and smells (dated 2026-08-25) with file:line references.** Read the relevant entry before "fixing" surprising behavior or writing a regression test — several high-severity items (in-memory `get*Handle` inverted `create` semantics, swapped args in `registerUntrustedModules`, unsaved-content loss on file switch, missing `history()` plugin, nested-delete targeting the root handle) are documented there and may still be open.
+- **`docs/code-review.md` is an audit of known bugs and smells (dated 2026-08-25) with file:line references to the Vue app, which idea 003 replaced.** Entries about `App.vue`, the components and the old extension loader no longer apply; the filesystem ones may. Read the relevant entry before "fixing" surprising behavior or writing a regression test. Still open: the in-memory `get*Handle` inverted `create` semantics (§1.1) and the missing `history()` plugin (§1.10). Fixed by the rewrite: unsaved edits lost on switching notes, nested-folder delete, block content loss (§1.9), the Tour button.
 - Branding is inconsistent by accident, not by design: package `stack-and-ditto`, Vite base and extension folder `lumpy`/`.lumpy`, DOM mount id `#stackedit`, attribute namespace `stack-and-ditto`. Match whatever the surrounding code uses rather than normalizing.
 - Styling is almost entirely inline `style` attributes with a few CSS variables (`--primary`, `--secondary`, `--terciary`) from `src/main.scss`; `docs/pallete.md` holds the palette in every format.
-- Composables are plain factory functions returning an object of functions (no `ref` arguments, no Vue lifecycle inside); keep new services in that shape.
+- App code is plain modules: stores are module objects that fire events, views redraw in full with `el()` and keep their own view state, and every mount returns a cleanup. Keep new parts in that shape, and make a new interface part a built-in extension (`src/app/builtins/`), not shell code.

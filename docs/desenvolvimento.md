@@ -2,7 +2,7 @@
 
 [← README](../README.md)
 
-O Lumpy é um app só de front-end: Vue 3 + Vite + TypeScript, sem servidor. Tudo o que ele faz com arquivos passa pela File System Access API do navegador.
+O Lumpy é um app só de front-end: TypeScript + Vite, em DOM puro, sem framework de interface e sem servidor (ideia 003, ADR 0001). Tudo o que ele faz com arquivos passa pela File System Access API do navegador.
 
 ## Rodar localmente
 
@@ -25,8 +25,8 @@ Abra o endereço que o Vite mostrar, normalmente <http://localhost:5173/lumpy/>.
 | `npm run playground` | Servidor dos experimentos isolados de `playground/`. |
 | `npm run new-playground foo` | Cria `playground/foo` e o link para ele no índice. |
 | `npm run test:unit` | Testes unitários (Vitest, em modo watch). |
-| `npm run test:e2e` | Specs de navegador em `e2e/` (Playwright). |
-| `npm run type-check` | Checagem de tipos (`vue-tsc --build`). |
+| `npm run test:e2e` | Specs de navegador em `e2e/` (Playwright, Chromium completo, 6 arquivos por vez). |
+| `npm run type-check` | Checagem de tipos (`vue-tsc --build`; o Vue só sobrou no playground). |
 | `npm run verify` | A definição de "pronto": testes unitários, nenhum erro de tipo novo e specs de navegador. |
 | `npm run build` | Checagem de tipos + build de produção em `dist/`. |
 | `npm run build-only` | Só o build, sem checar tipos (é o que o deploy usa). |
@@ -39,7 +39,7 @@ npx vitest run src/services/file-system/in-memory/index.spec.ts
 npx vitest run -t "should return a custom directory structure"
 ```
 
-As specs de navegador precisam do Chromium do Playwright. Se ele ainda não estiver instalado: `npx playwright install chromium`.
+As specs de navegador precisam do Chromium completo do Playwright (não o *headless shell*: só ele põe as caixas da sandbox num processo separado). Se ainda não estiver instalado: `npx playwright install chromium`.
 
 ## Como funciona por dentro
 
@@ -51,13 +51,14 @@ flowchart LR
   D -- Salvar --> E[ProseMirror → markdown]
   E -- createWritable --> A
   B -- outros --> F[Monaco]
-  G[.lumpy/*.js] -- registerHtmlBlock --> D
+  G[Extensões embutidas + .lumpy/] -- host --> H[Interface]
+  H --> D
 ```
 
 - **Sem servidor**: a pasta é acessada pelos *handles* da File System Access API (`showDirectoryPicker`). Um segundo backend, em memória, imita esses handles para os testes.
 - **Ida e volta do markdown**: `unified` + `remark` convertem o arquivo para o documento do ProseMirror ao abrir e de volta para markdown ao salvar (`src/services/markdown/remark/`).
 - **Árvore**: depois de qualquer criação, renomeação ou exclusão, a árvore inteira é relida do disco.
-- **Extensões**: os `.js` de `.lumpy/` viram funções via `new Function`, e os blocos HTML são desenhados por *node views* do ProseMirror.
+- **Extensões**: a interface inteira é feita de extensões embutidas, que usam o mesmo `host` que as extensões do usuário (`src/app/`). As de `.lumpy/` são módulos ES carregados com URLs blob e um import map em tempo de execução, recarregam ao salvar, e podem rodar em sandbox (caixas de origem opaca). O guia do usuário está em [`docs/guia/06-extensoes.md`](guia/06-extensoes.md).
 
 Os detalhes de arquitetura (backends do sistema de arquivos, estado, editores, sistema de extensões, aliases de caminho, testes de conformidade) estão no [`CLAUDE.md`](../CLAUDE.md). Outros documentos:
 

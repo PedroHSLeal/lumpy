@@ -1,3 +1,5 @@
+> **Situação (ideia 003, dezembro de 2026):** o modelo de extensões descrito nestas notas foi substituído. Hoje a interface inteira é feita de extensões embutidas, as extensões do usuário são módulos ES com um `host` (views, comandos, menus, estilos, tokens, file views, blocos, editor, serviços), recarregam ao salvar, e podem rodar numa **sandbox opcional** com permissões. As decisões estão em [`docs/adr/0001`](../adr/0001-plain-dom-interface-built-from-extensions.md) e [`docs/adr/0002`](../adr/0002-opt-in-sandbox-for-user-extensions.md); o guia do usuário em [`docs/guia/06-extensoes.md`](../guia/06-extensoes.md); a spec e o registro da construção em [`ideas/003-plain-dom-interface.md`](../../ideas/003-plain-dom-interface.md). As notas abaixo ficam como histórico do raciocínio.
+
 # UNSTRUSTED CODE EXTENSIONS
 
 ## linha de pensamento

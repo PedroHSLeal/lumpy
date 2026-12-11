@@ -69,6 +69,18 @@ Na versão v0.1, este projeto consiste em testar um pouco as capacidades de
 - - salvar no opfs
 - - em formato zip
 
+## Ideia 003: a interface feita de extensões (dezembro de 2026)
+
+- [x] interface em DOM puro, sem Vue, feita de extensões embutidas (ADR 0001)
+- [x] extensões do usuário como módulos ES, com imports relativos entre arquivos de `.lumpy/`
+- [x] host para views, comandos, menus, diálogos, estilos, tokens, file views, blocos, editor e serviços
+- [x] recarregar uma extensão ao salvar, sem recarregar a página; gerenciador de extensões
+- [x] bloco sem extensão salvo byte a byte; edições não salvas mantidas ao trocar de nota
+- [x] sandbox opcional com permissões, caixas isoladas e vivacidade (ADR 0002)
+- [x] tour com um workspace de exemplo
+- [x] agent harness e infinite canvas no formato novo
+- [ ] paleta de comandos (a primeira candidata a extensão sobre o host novo)
+
 ## Backlog de estudos
 - web workers para as extensoes mais simples
 - indexedDB para indexar os arquivos e fazer processamento dos arquivos
