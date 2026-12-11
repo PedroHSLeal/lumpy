@@ -10,6 +10,47 @@ export const DEFAULT_VAULT = {
   "notas/ideias.md": "# Ideias\n\n- um\n- dois\n",
 };
 
+// ── Interface locators shared by the specs ──
+// Kept here, not in the spec files, so a rewrite that changes a role (e.g. topbar items becoming `menuitem`)
+// changes this harness while the spec files stay unchanged (idea 002 → 003).
+
+/** The ProseMirror editable surface of the open note. */
+export const editor = (page) => page.locator(".ProseMirror");
+
+/** A file or folder by its exact visible name (tree, dialogs). */
+export const entry = (scope, name) => scope.getByText(name, { exact: true });
+
+/** A tab of the open-notes list ("Abertos") by file name. */
+export const openedTab = (page, name) => page.getByRole("tablist", { name: "Arquivos abertos" })
+  .getByRole("tab").filter({ has: page.getByText(name, { exact: true }) });
+
+/** Open a topbar menu ("Projeto", "Arquivo") and pick one of its items. */
+export async function menu(page, menuName, item) {
+  await openMenu(page, menuName);
+  await menuItem(page, item).click();
+}
+
+/** Open (or, if open, close) a topbar menu. */
+export const openMenu = (page, menuName) => page.getByRole("button", { name: menuName, exact: true }).click();
+
+/** An item of an open topbar menu. */
+export const menuItem = (page, item) => page.getByRole("button", { name: item, exact: true });
+
+/** Fill the name field of the open dialog called `dialogName` and confirm with "Salvar". */
+export async function submitName(page, dialogName, value) {
+  const dialog = page.getByRole("dialog", { name: dialogName });
+  await dialog.getByRole("textbox").fill(value);
+  await dialog.getByRole("button", { name: "Salvar" }).click();
+  await dialog.waitFor({ state: "detached" });
+}
+
+/** Click a line of the open note, go to its end and type. */
+export async function typeAtEndOf(page, text, typed) {
+  await editor(page).getByText(text).click();
+  await page.keyboard.press("End");
+  await page.keyboard.type(typed);
+}
+
 const stubPicker = (files) => {
   window.showDirectoryPicker = async () => {
     const opfs = await navigator.storage.getDirectory();
@@ -39,9 +80,11 @@ export function useApp() {
   after(async () => { await browser?.close(); await server?.close(); });
 
   return {
-    /** Fresh page on the Welcome screen. `vault` seeds the folder the picker returns. */
-    async open({ vault = DEFAULT_VAULT } = {}) {
-      const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } });
+    /** Fresh page on the Welcome screen. `vault` seeds the folder the picker returns; `viewport` sizes the page (mobile mode is ≤ 560px wide). */
+    async open({ vault = DEFAULT_VAULT, viewport = { width: 1200, height: 800 } } = {}) {
+      const ctx = await browser.newContext({ viewport });
+      // specs run offline: anything not served by the dev server (fonts, unpkg imports in extensions) gets an empty answer
+      await ctx.route(url => url.hostname != "localhost", route => route.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
       await ctx.addInitScript(stubPicker, vault);
       const page = await ctx.newPage();
       const errors = [];
@@ -62,6 +105,35 @@ export function useApp() {
         let dir = window.__vault; const parts = p.split("/");
         for (const d of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(d);
         return (await (await dir.getFileHandle(parts.at(-1))).getFile()).text();
+      }, path);
+    },
+    /** Poll a vault file until it equals `expected` (saves are async); returns the last content read. */
+    async waitForVaultFile(page, path, expected, timeout = 5000) {
+      let content;
+      for (const until = Date.now() + timeout; Date.now() < until; await page.waitForTimeout(100)) {
+        content = await this.readVaultFile(page, path).catch(() => undefined);
+        if (content === expected) break;
+      }
+      return content;
+    },
+    /** Write a file into the vault from outside the app (after the page has opened), creating folders on the way. */
+    writeVaultFile(page, path, content) {
+      return page.evaluate(async ([p, text]) => {
+        let dir = window.__vault; const parts = p.split("/");
+        for (const d of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(d, { create: true });
+        const w = await (await dir.getFileHandle(parts.at(-1), { create: true })).createWritable();
+        await w.write(text); await w.close();
+      }, [path, content]);
+    },
+    /** Names in a vault folder ("" is the root), folders with a trailing "/", sorted. `null` if the folder does not exist. */
+    listVault(page, path = "") {
+      return page.evaluate(async (p) => {
+        let dir = window.__vault;
+        try { for (const d of p.split("/").filter(Boolean)) dir = await dir.getDirectoryHandle(d); }
+        catch { return null; }
+        const names = [];
+        for await (const [name, handle] of dir.entries()) names.push(handle.kind == "directory" ? `${name}/` : name);
+        return names.sort();
       }, path);
     },
   };
