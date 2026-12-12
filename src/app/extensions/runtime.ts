@@ -6,13 +6,14 @@
 // `.lumpy/` with an `index.js` (id = folder name). `.lumpy/data/` holds private data folders and never runs.
 import { appEvents } from "../events";
 import { extensionsStore, type Decision, type ExtensionMode, type ExtensionRecord, type ExtensionsFile } from "../stores/extensions";
+import { isMobile } from "../stores/ui";
 import { workspace, EXTENSION_FOLDER, type TreeFolder } from "../stores/workspace";
 import { createHost, NormalModeOnlyError, type Host } from "./host";
 import { getLoader, type LoadedModule } from "./loader";
 import { modals, onFailure, services, servicesChanged, undoAll } from "./registry";
 import {
   answersOnProbation, approvalDialog, describePermissions, isEmpty, markUnresponsive, normalizePermissions, probe,
-  samePermissions, setHangHandler, startSandboxed,
+  samePermissions, setHangHandler, startSandboxed, UnresponsiveError,
 } from "../sandbox/sandboxed";
 
 export type Builtin = {
@@ -37,8 +38,6 @@ const waitingForService = new Map<string, Set<string>>();
 let decisions: ExtensionsFile = { sandboxByDefault: false, extensions: {} };
 let hasDecisionsFile = false;
 let unloading = new Set<string>();
-
-export const isMobile = () => matchMedia("(max-width: 560px)").matches;
 
 // ── decisions (extensions.json) ──
 
@@ -220,20 +219,29 @@ async function loadSandboxed(found: Discovered, record: Omit<ExtensionRecord, "s
   }
 }
 
-/** Unload an extension: its service users first, then everything it registered, newest first. */
+const isRequired = (id: string) => !!builtins.find(b => b.id == id)?.required;
+
+/**
+ * Unload an extension: the users of the services it provides first, then everything it registered, newest
+ * first. Users come back on their own: right away if another provider is still there, otherwise when one
+ * appears. The extensions manager is never unloaded this way (it must stay reachable).
+ */
 export async function unload(id: string) {
   const entry = loaded.get(id);
   if (!entry || unloading.has(id)) return;
   unloading.add(id);
   try {
+    const orphaned = new Map<string, string[]>();
     for (const name of services.providedBy(id)) {
+      // a provider lower in the stack never reached anyone
+      if (services.providerOf(name) != id) continue;
+      const users: string[] = [];
       for (const user of services.usersOf(name)) {
-        if (user == id || !loaded.has(user)) continue;
+        if (user == id || !loaded.has(user) || isRequired(user)) continue;
         await unload(user);
-        if (!waitingForService.has(name)) waitingForService.set(name, new Set());
-        waitingForService.get(name)!.add(user);
-        extensionsStore.update(user, { status: "aguardando serviço", error: `esperando \`${name}\`` });
+        users.push(user);
       }
+      if (users.length) orphaned.set(name, users);
     }
     loaded.delete(id);
     modals.closeAllOf(id);
@@ -241,6 +249,17 @@ export async function unload(id: string) {
     services.forgetUser(id);
     entry.module?.unload();
     appEvents.emit("extension-unloaded", { id });
+    for (const [name, users] of orphaned) {
+      if (services.isProvided(name)) {
+        queueMicrotask(() => { for (const user of users) void runtime.reload(user); });
+        continue;
+      }
+      if (!waitingForService.has(name)) waitingForService.set(name, new Set());
+      for (const user of users) {
+        waitingForService.get(name)!.add(user);
+        extensionsStore.update(user, { status: "aguardando serviço", error: `esperando \`${name}\`` });
+      }
+    }
   } finally {
     unloading.delete(id);
   }
@@ -248,7 +267,6 @@ export async function unload(id: string) {
 
 // bring back users that were unloaded because this service went away
 servicesChanged.on("provided", (name) => {
-  if (!name) return;
   const waiting = waitingForService.get(name);
   if (waiting?.size) {
     waitingForService.delete(name);
@@ -262,7 +280,7 @@ export async function fail(id: string, error: unknown) {
   // the status first: what redraws while the registrations are undone (blocks, views) can say why
   // a normal-only call, made here or inside a sandbox box (the error crossed as a message)
   const call = error instanceof NormalModeOnlyError ? error.call : (error as any)?.name == "NormalModeOnlyError" ? String((error as any).call ?? message) : null;
-  if (message == "a extensão não respondeu") {
+  if (error instanceof UnresponsiveError) {
     extensionsStore.update(id, { status: "não respondeu", error: message });
   } else if (call) {
     extensionsStore.update(id, { status: "precisa do modo normal", error: call });
@@ -287,6 +305,7 @@ function scheduleServiceCheck() {
   }, 0);
 }
 servicesChanged.on("provided", () => scheduleServiceCheck());
+servicesChanged.on("waiting", () => scheduleServiceCheck());
 
 // ── liveness: recover from a sandbox box that stopped answering (see sandbox/sandboxed.ts) ──
 
@@ -355,6 +374,7 @@ export const runtime = {
   /** Reload one extension; `interactive` (a user action) may open the permissions dialog. */
   async reload(id: string, { interactive = false } = {}) {
     const builtin = builtins.find(b => b.id == id);
+    for (const users of waitingForService.values()) users.delete(id);
     await unload(id);
     if (builtin) return loadBuiltin(builtin);
     await workspace.reload(false);
@@ -378,11 +398,16 @@ export const runtime = {
     await runtime.loadWorkspace();
   },
 
-  /** Reload the extension that owns a `.lumpy` file (after saving it in the app). */
+  /**
+   * Reload the extension that owns a `.lumpy` file (after saving it in the app). Any extension that is on gets
+   * another try, whatever stopped it (an error, a hang, a normal-only call, a missing service); one that is off
+   * or new stays as the user left it.
+   */
   async reloadOwnerOf(path: string) {
     const id = ownerOf(path);
     if (!id) return;
-    if (loaded.has(id) || extensionsStore.get(id)?.status == "erro") return runtime.reload(id);
+    const status = extensionsStore.get(id)?.status;
+    if (loaded.has(id) || (status && status != "nova" && status != "desligada")) return runtime.reload(id);
     await workspace.reload(false);
     const found = discover().find(f => f.id == id);
     if (found && !extensionsStore.get(id)) extensionsStore.set({ id, builtin: false, name: id, description: "", status: "nova", files: found.files });

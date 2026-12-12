@@ -8,7 +8,9 @@
 //             registrations are not sent, but the mount for this box's target is kept, then called with
 //             (container, ctx). Module-level helpers and imports work; memory isn't shared with `main`
 //             (use ctx.channel).
-//   dialog  — the dialog's mount function is evaluated from its source text, with `host` in scope.
+//   dialog  — the dialog's mount is evaluated from its source text at the end of the extension's entry file, so
+//             the entry's top-level names and imports are in scope, plus `host`; the variables of the function
+//             that opened it are not (they live in the main box).
 
 type AnyFn = (...args: any[]) => any;
 
@@ -64,11 +66,7 @@ export function boxMain(createPeer: AnyFn, createLoader: AnyFn, defineKit: AnyFn
     return {
       id: "",
       views: {
-        add: registration("views.add", ([region, view]) => {
-          if (capture?.kind == "view" && view?.id == capture.target) return view.mount;
-          if (!capture) return undefined;
-          return undefined;
-        }),
+        add: registration("views.add", ([, view]) => capture?.kind == "view" && view?.id == capture.target ? view.mount : undefined),
         remove: sideEffect("views.remove"),
       },
       commands: { add: sideEffect("commands.add"), run: (id: string, ...args: any[]) => call("commands.run", id, ...args) },
@@ -145,12 +143,13 @@ export function boxMain(createPeer: AnyFn, createLoader: AnyFn, defineKit: AnyFn
     report();
   }
 
-  async function evaluateSource(source: string, host: unknown) {
+  /** A dialog's mount, rebuilt from its source at the end of the entry file (its top-level scope). */
+  async function dialogMount(files: Record<string, string>, entry: string, source: string, host: unknown) {
     // a method's source ("mount(c) { … }") isn't an expression: wrap it in an object
     const expression = /^(async\s+)?(function\b|\(|[\w$]+\s*=>)/.test(source.trim()) ? source : `({ ${source} })[Object.keys({ ${source} })[0]]`;
-    const files = { "dialog.js": `export default (host) => (${expression});` };
-    const { module } = await loader.loadExtension(files, "dialog.js");
-    return module.default(host);
+    const withDialog = { ...files, [entry]: `${files[entry]}\n;export const __lumpyDialog = (host) => (${expression});\n` };
+    const { module } = await loader.loadExtension(withDialog, entry);
+    return module.__lumpyDialog(host);
   }
 
   const handlers: Record<string, AnyFn> = {
@@ -169,11 +168,7 @@ export function boxMain(createPeer: AnyFn, createLoader: AnyFn, defineKit: AnyFn
       return true;
     },
     async load({ files, entry, role, target, content, source, ctx: info }: any) {
-      if (role == "dialog") {
-        const host = makeHost(null);
-        const mount = await evaluateSource(source, host);
-        return run(mount, document.body, info, null);
-      }
+      if (role == "dialog") return run(await dialogMount(files, entry, source, makeHost(null)), document.body, info);
       const { module } = await loader.loadExtension(files, entry);
       if (role == "probe") return { permissions: module.permissions ?? null, meta: module.meta ?? null };
       if (role == "main") {
@@ -190,9 +185,9 @@ export function boxMain(createPeer: AnyFn, createLoader: AnyFn, defineKit: AnyFn
         const element = document.createElement(target);
         document.body.append(element);
         blockApi = { container: document.body, element, toMarkdown: capture.found.toMarkdown };
-        return run((el: HTMLElement, ctx: unknown) => capture.found.init(el, content, ctx), element, info, null);
+        return run((el: HTMLElement, ctx: unknown) => capture.found.init(el, content, ctx), element, info);
       }
-      return run(capture.found, document.body, info, null);
+      return run(capture.found, document.body, info);
     },
     "block.flush": () => {
       if (!blockApi?.toMarkdown) return null;
@@ -216,14 +211,13 @@ export function boxMain(createPeer: AnyFn, createLoader: AnyFn, defineKit: AnyFn
     },
   };
 
-  async function run(mount: AnyFn, container: HTMLElement, info: any, _: unknown) {
+  async function run(mount: AnyFn, container: HTMLElement, info: any) {
     const ctx: any = {
       extension: info?.extension ?? "",
       channel: channel(info?.channel ?? 0),
       path: info?.path,
       setMarkdown: (markdown: string) => { void peer.request("block.setMarkdown", String(markdown)); },
       close: () => { void peer.request("modal.close"); },
-      data: info?.data,
     };
     const cleanup = await mount(container, ctx);
     if (typeof cleanup == "function") mountCleanup = cleanup;

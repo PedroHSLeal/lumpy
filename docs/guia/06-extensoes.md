@@ -36,7 +36,7 @@ export default async function (host) {
 
 ## Editar no app, em tempo real
 
-**Projeto → Extensões** abre o gerenciador: a lista das extensões (as suas e as do app), cada uma com o seu estado (`carregada`, `erro` com a mensagem, `desligada`…), uma chave para ligar e desligar e um botão de recarregar; embaixo, os arquivos de `.lumpy/`, que abrem no editor de código à direita.
+**Projeto → Extensões** abre o gerenciador (se a barra do topo estiver desligada ou sem os menus, um botão **Extensões** aparece na barra de status): a lista das extensões (as suas e as do app), cada uma com o seu estado (`carregada`, `erro` com a mensagem, `desligada`…), uma chave para ligar e desligar e um botão de recarregar; embaixo, os arquivos de `.lumpy/`, que abrem no editor de código à direita.
 
 **Salvar um arquivo (`Ctrl+S` ou Salvar) recarrega só a extensão dona dele, sem recarregar a página.** Blocos na tela voltam a ser desenhados com o conteúdo atual, e a nota aberta mantém as edições não salvas. Mudou arquivos fora do app (no VS Code, depois de um `git pull`)? **Projeto → Recarregar extensões**.
 
@@ -52,7 +52,7 @@ O editor de código completa o host inteiro: digite `host.` e veja.
 | `views.remove(id)` | Esconde uma parte (`open-notes`, `file-tree`, `formatting-toolbar`…) enquanto a extensão estiver ligada. |
 | `commands.add({ id, name, run, keys })` | Um comando com atalho opcional (`"Mod-Shift-k"`). |
 | `menus.add(menu, { command, when })` | Uma entrada nos menus `projeto`, `arquivo`, `file-context` ou `folder-context`. |
-| `modals.open(mount, { label })` | Um diálogo na moldura do app. |
+| `modals.open(mount, { label })` | Um diálogo na moldura do app. Devolve (numa promessa) um `{ close }`. |
 | `styles.add(css)` | CSS que vence o do app sem `!important`. |
 | `tokens.set({ "--ink": "…" })` | Muda os tokens de design (cores, fontes, medidas). Valores inválidos e `url()` são recusados. |
 | `fileViews.add("csv", mount)` | Abre um tipo de arquivo no seu editor em vez do editor de código. |
@@ -116,7 +116,9 @@ A pasta particular de dados, comandos, menus, eventos e tokens não pedem permis
 O mesmo código funciona nos dois modos, com estas diferenças na sandbox:
 
 - cada view, file view, diálogo e bloco é uma caixa própria, onde o módulo da extensão roda de novo só para achar o seu `mount`: **a memória não é compartilhada** com o código principal. Use `ctx.channel` (`send`, `on`) e `host.channels.on` para conversar;
+- o `mount` de um diálogo enxerga o `host` e os nomes do topo do arquivo de entrada (funções, constantes, imports), mas não as variáveis da função que abriu o diálogo;
 - `styles.add`, `editor.add`, `editor.lib` e `workspace.handle` são só do modo normal: a extensão desliga com "precisa do modo normal" e o gerenciador oferece **Ligar em modo normal**;
 - tudo o que devolve valor devolve uma promessa (no modo normal também, então o código não muda);
 - uma extensão que para de responder por 10 segundos é derrubada ("não respondeu"); os blocos dela mostram o último markdown que empurraram com `ctx.setMarkdown`;
-- o diálogo dela leva o nome dela no topo e nunca cobre o gerenciador.
+- o diálogo dela leva o nome dela no topo e nunca cobre o gerenciador;
+- ela não pode trocar nem esconder as views e os comandos do gerenciador (a extensão para com erro).

@@ -144,3 +144,29 @@ test("um bloco em sandbox empurra o markdown com ctx.setMarkdown, e salvar grava
     assert.deepEqual(errors, []);
   } finally { await close(); }
 });
+
+const HELPED = `export const meta = { name: "Ajudada" };
+const SAUDACAO = "olá";
+function saudar(nome) { return SAUDACAO + ", " + nome; }
+export default function (host) {
+  host.commands.add({ id: "ajudar", name: "Abrir diálogo ajudado", keys: "Mod-Shift-e", run: () => host.modals.open((c) => {
+    const icon = host.dom.el("lmp-icon", { attrs: { name: "material-symbols:close-rounded", size: 16 } });
+    c.append(host.dom.el("p", { text: saudar("caixa") }), icon);
+    c.append(host.dom.el("p", { text: icon.querySelector("svg") ? "com ícone" : "sem ícone" }));
+  }, { label: "Diálogo ajudado" }) });
+}
+`;
+
+test("o diálogo em sandbox enxerga o topo do arquivo de entrada, e os ícones do kit desenham na box", async () => {
+  const { page, errors, close } = await app.open({ vault: vaultWith({ "ajudada.js": HELPED }, decisionsFile({ ajudada: "sandbox" })) });
+  try {
+    await app.openWorkspace(page);
+    await page.waitForTimeout(500);
+    await page.keyboard.press("Control+Shift+E");
+    await page.getByRole("dialog", { name: "Diálogo ajudado" }).waitFor();
+    const box = await boxShowing(page, "olá, caixa");
+    assert.ok(box, "a função do topo do arquivo funcionou dentro da box");
+    await box.getByText("com ícone").waitFor();
+    assert.deepEqual(errors, []);
+  } finally { await close(); }
+});

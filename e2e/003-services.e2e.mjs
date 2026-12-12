@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { useApp } from "./lib.mjs";
-import { vaultWith, openManager, extensionRow, statusOf, statusBar } from "./extensions-lib.mjs";
+import { vaultWith, openManager, extensionRow, statusOf, statusBar, eventually } from "./extensions-lib.mjs";
 
 const app = useApp();
 
@@ -62,6 +62,36 @@ test("duas extensões que esperam uma pela outra falham as duas, com a mesma men
     await openManager(page);
     assert.match(await statusOf(page, "Ciclo A"), /erro: precisa de `b`, que nenhuma extensão fornece/);
     assert.match(await statusOf(page, "Ciclo B"), /erro: precisa de `a`, que nenhuma extensão fornece/);
+    assert.deepEqual(errors, []);
+  } finally { await close(); }
+});
+
+// two providers of the same name: the second stacks on top (it provides a bit later, the user asks later still)
+const later = (name, greeting, ms) => `export const meta = { name: ${JSON.stringify(name)} };
+export default async function (host) {
+  await new Promise(r => setTimeout(r, ${ms}));
+  host.provide("saudacoes", { saudar: (nome) => ${JSON.stringify(greeting)} + ", " + nome });
+}
+`;
+const LATE_USER = `export const meta = { name: "Usuário" };
+export default async function (host) {
+  await new Promise(r => setTimeout(r, 700));
+  const saudacoes = await host.use("saudacoes");
+  host.views.add("status", { id: "usuario", mount(c) { c.textContent = saudacoes.saudar("Lumpy"); } });
+}
+`;
+
+test("quando o provedor de cima sai e outro continua fornecendo, quem usa volta com o de baixo", async () => {
+  const { page, errors, close } = await app.open({ vault: vaultWith({
+    "a-usuario.js": LATE_USER, "provedor.js": provider("Olá"), "provedor-de-cima.js": later("Provedor de cima", "Oi", 300),
+  }) });
+  try {
+    await app.openWorkspace(page);
+    await statusBar(page).getByText("Oi, Lumpy").waitFor();
+    const dialog = await openManager(page);
+    await extensionRow(dialog, "Provedor de cima").getByRole("switch").uncheck();
+    await statusBar(page).getByText("Olá, Lumpy").waitFor();
+    assert.match(await eventually(page, () => statusOf(page, "Usuário").then(t => /carregada/.test(t) && t)), /carregada/);
     assert.deepEqual(errors, []);
   } finally { await close(); }
 });

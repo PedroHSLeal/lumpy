@@ -42,14 +42,14 @@ export async function statusOf(page, name) {
   return (await row.innerText()).replace(/\s+/g, " ");
 }
 
-/** Wait until `fn()` (async) is truthy; returns its last value. */
+/** Wait until `fn()` (async) is truthy and return that; throws with the last value or error on timeout. */
 export async function eventually(page, fn, timeout = 5000) {
-  let value;
+  let value, error;
   for (const until = Date.now() + timeout; Date.now() < until; await page.waitForTimeout(100)) {
-    value = await fn();
+    try { value = await fn(); error = undefined; } catch (e) { error = e; continue; }
     if (value) return value;
   }
-  return value;
+  throw new Error(`eventually: nada verdadeiro em ${timeout} ms (último valor: ${JSON.stringify(value)}${error ? `, último erro: ${error.message}` : ""})`);
 }
 
 /** Replace the text of the file open in the manager's code editor and save it (Ctrl+S). */

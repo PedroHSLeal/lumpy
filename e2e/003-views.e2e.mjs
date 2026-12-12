@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { useApp, editor, entry, menu, typeAtEndOf } from "./lib.mjs";
-import { vaultWith, eventually } from "./extensions-lib.mjs";
+import { vaultWith, eventually, statusBar } from "./extensions-lib.mjs";
 
 const app = useApp();
 
@@ -188,6 +188,31 @@ test("uma extensão acrescenta regras ao editor de markdown", async () => {
     await entry(page, "README.md").click();
     await typeAtEndOf(page, "Primeiro parágrafo.", " :lumpy:");
     await editor(page).getByText("Primeiro parágrafo. 👻").waitFor();
+    assert.deepEqual(errors, []);
+  } finally { await close(); }
+});
+
+const PROMISED = `export const meta = { name: "Prometida" };
+export default function (host) {
+  host.commands.add({ id: "prometer", name: "Abrir diálogo prometido", keys: "Mod-Shift-y", run: async () => {
+    const opened = host.modals.open((c) => { c.append("diálogo prometido"); }, { label: "Prometido" });
+    host.views.add("status", { id: "prometida", mount(c) { c.textContent = opened instanceof Promise ? "é promessa" : "não é promessa"; } });
+    await new Promise(r => setTimeout(r, 300));
+    (await opened).close();
+  } });
+}
+`;
+
+test("modals.open devolve uma promessa também no modo normal, com o close do diálogo", async () => {
+  const { page, errors, close } = await app.open({ vault: vaultWith({ "prometida.js": PROMISED }) });
+  try {
+    await app.openWorkspace(page);
+    await page.waitForTimeout(300);
+    await page.keyboard.press("Control+Shift+Y");
+    const dialog = page.getByRole("dialog", { name: "Prometido" });
+    await dialog.waitFor();
+    await statusBar(page).getByText("é promessa", { exact: true }).waitFor();
+    await dialog.waitFor({ state: "detached" });
     assert.deepEqual(errors, []);
   } finally { await close(); }
 });

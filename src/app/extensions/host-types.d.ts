@@ -76,8 +76,12 @@ declare namespace Lumpy {
     },
 
     modals: {
-      /** Open a dialog in the app's frame. */
-      open(mount: Mount, options?: { label?: string, role?: "dialog" | "alertdialog", class?: string, dismissable?: boolean }): { close(): void },
+      /**
+       * Open a dialog in the app's frame; resolves a handle to close it. In a sandbox the dialog is a box: its
+       * mount sees `host` and the entry file's top-level names and imports, not the variables of the function
+       * that opened it (talk to it through `ctx.channel`).
+       */
+      open(mount: Mount, options?: { label?: string, role?: "dialog" | "alertdialog", class?: string, dismissable?: boolean }): Promise<{ close(): void }>,
     },
 
     /** CSS in the extensions' cascade layer: it wins over the app's styles without !important. Normal mode only. */

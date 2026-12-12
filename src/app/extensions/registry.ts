@@ -29,6 +29,15 @@ export type Mount = (container: HTMLElement, ctx: MountContext) => MaybeCleanup;
 export const REGIONS = ["topbar", "rail", "note-header", "editor-toolbar", "status", "welcome"] as const;
 export type Region = typeof REGIONS[number];
 
+/** The built-in extensions manager: what a sandboxed extension may never replace or hide. */
+export const MANAGER_ID = "extensions-manager";
+
+/** Remove `item` from `list` if it is there (an undo can run after the list was already cleaned up). */
+function removeFrom<T>(list: T[] | undefined, item: T) {
+  const index = list?.indexOf(item) ?? -1;
+  if (index >= 0) list!.splice(index, 1);
+}
+
 // ── ledger and failure reporting ──
 
 const ledger = new Map<string, Cleanup[]>();
@@ -132,8 +141,7 @@ export const views = {
     viewEntries.push(entry);
     viewsChanged.emit("change", region);
     record(owner, () => {
-      const index = viewEntries.indexOf(entry);
-      if (index >= 0) viewEntries.splice(index, 1);
+      removeFrom(viewEntries, entry);
       viewsChanged.emit("change", region);
     });
   },
@@ -162,6 +170,8 @@ export const views = {
   },
 
   isHidden: (id: string) => !!hidden.get(id)?.size,
+  /** Whether `owner` registered a view with this id (anywhere in its stack). */
+  isOwnedBy: (id: string, owner: string) => viewEntries.some(e => e.id == id && e.owner == owner),
 };
 
 /** Keep a region element in sync with its views: mounts new tops, unmounts the ones that went away. */
@@ -219,12 +229,14 @@ export const commands = {
     commandsChanged.emit("change", undefined);
     record(owner, () => {
       const stack = commandStacks.get(entry.id) ?? [];
-      stack.splice(stack.indexOf(entry), 1);
+      removeFrom(stack, entry);
       if (!stack.length) commandStacks.delete(entry.id);
       commandsChanged.emit("change", undefined);
     });
   },
   get: (id: string) => commandStacks.get(id)?.at(-1),
+  /** Whether `owner` registered a command with this id (anywhere in its stack). */
+  isOwnedBy: (id: string, owner: string) => !!commandStacks.get(id)?.some(e => e.owner == owner),
   all: () => [...commandStacks.values()].map(s => s.at(-1)!),
   async run(id: string, ...args: any[]) {
     const command = commands.get(id);
@@ -273,10 +285,7 @@ export const menus = {
     const item = { ...entry, owner, seq: ++seq };
     if (!menuEntries.has(menuId)) menuEntries.set(menuId, []);
     menuEntries.get(menuId)!.push(item);
-    record(owner, () => {
-      const list = menuEntries.get(menuId) ?? [];
-      list.splice(list.indexOf(item), 1);
-    });
+    record(owner, () => removeFrom(menuEntries.get(menuId), item));
   },
 
   /** The entries to show now, in registration order, with their labels and whether they are enabled. */
@@ -421,8 +430,7 @@ export const tokens = {
       tokenStacks.get(name)!.push(item);
       applyToken(name);
       record(owner, () => {
-        const stack = tokenStacks.get(name) ?? [];
-        stack.splice(stack.indexOf(item), 1);
+        removeFrom(tokenStacks.get(name), item);
         applyToken(name);
         tokensChanged.emit("change", tokens.current());
       });
@@ -448,7 +456,7 @@ export const fileViews = {
     fileViewEntries.push(entry);
     fileViewsChanged.emit("change", undefined);
     record(owner, () => {
-      fileViewEntries.splice(fileViewEntries.indexOf(entry), 1);
+      removeFrom(fileViewEntries, entry);
       fileViewsChanged.emit("change", undefined);
     });
   },
@@ -486,7 +494,7 @@ export const blocks = {
     record(owner, () => {
       const stack = blockStacks.get(entry.tag) ?? [];
       const wasTop = stack.at(-1) == entry;
-      stack.splice(stack.indexOf(entry), 1);
+      removeFrom(stack, entry);
       if (wasTop) blocksChanged.emit("change", { tag: entry.tag, previous: entry });
     });
   },
@@ -515,7 +523,7 @@ export const editorRegistrations = {
     editorEntries.push(entry);
     editorChanged.emit("change", undefined);
     record(owner, () => {
-      editorEntries.splice(editorEntries.indexOf(entry), 1);
+      removeFrom(editorEntries, entry);
       editorChanged.emit("change", undefined);
     });
   },
@@ -529,7 +537,8 @@ const serviceStacks = new Map<string, ServiceEntry[]>();
 const serviceWaiters = new Map<string, { user: string, resolve: (api: unknown) => void, reject: (error: Error) => void }[]>();
 /** user → provider names it resolved */
 const serviceUses = new Map<string, Set<string>>();
-export const servicesChanged = createEmitter<{ provided: string, withdrawn: { name: string, provider: string } }>();
+/** `waiting`: someone started waiting in `use()` (the runtime re-checks for missing providers). */
+export const servicesChanged = createEmitter<{ provided: string, withdrawn: { name: string, provider: string }, waiting: string }>();
 
 export const services = {
   provide(owner: string, name: string, api: unknown) {
@@ -542,8 +551,7 @@ export const services = {
     }
     servicesChanged.emit("provided", name);
     record(owner, () => {
-      const stack = serviceStacks.get(name) ?? [];
-      stack.splice(stack.indexOf(entry), 1);
+      removeFrom(serviceStacks.get(name), entry);
       servicesChanged.emit("withdrawn", { name, provider: owner });
     });
   },
@@ -554,7 +562,7 @@ export const services = {
     return new Promise((resolve, reject) => {
       if (!serviceWaiters.has(name)) serviceWaiters.set(name, []);
       serviceWaiters.get(name)!.push({ user, resolve, reject });
-      servicesChanged.emit("provided", ""); // lets the runtime re-check for missing providers
+      servicesChanged.emit("waiting", name);
     });
   },
 
@@ -569,6 +577,8 @@ export const services = {
     }
   },
   isProvided: (name: string) => !!serviceStacks.get(name)?.length,
+  /** The extension whose api `use(name)` returns now (the top of the stack). */
+  providerOf: (name: string) => serviceStacks.get(name)?.at(-1)?.owner,
   /** Service names `owner` provides right now. */
   providedBy: (owner: string) => [...serviceStacks].filter(([, stack]) => stack.some(e => e.owner == owner)).map(([name]) => name),
   /** Users currently blocked in `use()`, with the names they wait for. */

@@ -106,3 +106,32 @@ test("uma extensão em sandbox muda o tema por tokens; url() e valores inválido
     assert.deepEqual(errors, []);
   } finally { await close(); }
 });
+
+const CASES = `export const meta = { name: "Maiúscula" };
+export const permissions = { workspace: "write" };
+export default async function (host) {
+  const tries = {};
+  const attempt = async (name, fn) => { try { await fn(); tries[name] = "alcançou"; } catch { tries[name] = "bloqueado"; } };
+  await attempt("escrever em .LUMPY/", () => host.workspace.write(".LUMPY/x.js", "x"));
+  await attempt("criar .Lumpy", () => host.workspace.createFolder(".Lumpy"));
+  await attempt("renomear para .LUMPY", () => host.workspace.rename("notas", ".LUMPY"));
+  await attempt("escrever em notas/", () => host.workspace.write("notas/livre.md", "livre"));
+  host.views.add("status", { id: "maiuscula", mount(c) { c.textContent = JSON.stringify(tries); } });
+}
+`;
+
+test(".lumpy/ fica fora do sandbox seja qual for a caixa das letras", async () => {
+  const vault = vaultWith({ "maiuscula.js": CASES }, decisionsFile({ maiuscula: "sandbox" }, { granted: { maiuscula: { workspace: "write" } } }));
+  const { page, errors, close } = await app.open({ vault });
+  try {
+    await app.openWorkspace(page);
+    const box = await boxShowing(page, "escrever");
+    assert.ok(box);
+    const tries = JSON.parse(await box.locator("body").innerText());
+    assert.deepEqual(tries, {
+      "escrever em .LUMPY/": "bloqueado", "criar .Lumpy": "bloqueado", "renomear para .LUMPY": "bloqueado", "escrever em notas/": "alcançou",
+    });
+    assert.equal(await app.readVaultFile(page, "notas/livre.md"), "livre");
+    assert.deepEqual(errors, []);
+  } finally { await close(); }
+});

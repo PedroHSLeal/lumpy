@@ -57,10 +57,11 @@ export function createHost(owner: string, { sandboxed = false }: { sandboxed?: b
     },
 
     modals: {
-      open: (mount: Mount, options?: ModalOptions) => {
+      /** Resolves { close } (a promise in both modes: in a sandbox the dialog opens across the boundary). */
+      open: async (mount: Mount, options?: ModalOptions) => {
         const handle = modals.open(owner, mount, options);
         record(owner, () => handle.close());
-        return handle;
+        return { close: () => handle.close() };
       },
     },
 

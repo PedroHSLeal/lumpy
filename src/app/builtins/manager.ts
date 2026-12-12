@@ -4,12 +4,13 @@
 import starterExtension from "@/templates/starter-extension.js?raw";
 import { el } from "../dom";
 import { runtime, sandboxByDefault, type Builtin } from "../extensions/runtime";
-import { commands } from "../extensions/registry";
+import { commands, services, views, viewsChanged } from "../extensions/registry";
+import { appEvents } from "../events";
 import { extensionsStore, extensionsChanged, type ExtensionRecord } from "../stores/extensions";
 import { isMobile } from "../stores/ui";
 import { workspace, EXTENSION_FOLDER, type TreeFolder } from "../stores/workspace";
 import { createCodeEditor } from "../ui/code-editor";
-import type { Dialogs } from "./dialogs";
+import { createDialogs, type Dialogs } from "./dialogs";
 
 export const STARTER = { id: "minha-extensao", file: `${EXTENSION_FOLDER}/minha-extensao.js`, source: starterExtension };
 
@@ -28,7 +29,9 @@ export const managerBuiltin: Builtin = {
   description: "Liga, desliga, recarrega e edita as extensões.",
   required: true,
   activate(host) {
-    const dialogs = () => host.use("dialogs") as Promise<Dialogs>;
+    // the `dialogs` service when someone provides it; the manager's own copy when the built-in is turned off
+    // (the manager never depends on another extension to stay usable)
+    const dialogs = async () => services.isProvided("dialogs") ? await host.use("dialogs") as Dialogs : createDialogs(host);
 
     /** Create `.lumpy/` with the starter extension when the workspace has none. */
     async function ensureFolder() {
@@ -211,18 +214,23 @@ export const managerBuiltin: Builtin = {
     host.menus.add("projeto", { command: "extensions.manage", when: () => !!workspace.root && !isMobile() });
     host.menus.add("projeto", { command: "extensions.reload-all", when: () => !!workspace.root && !isMobile() });
 
-    // the status bar tells about extensions nobody decided on yet
+    // the status bar tells about extensions nobody decided on yet; and when the topbar's menus are gone (the
+    // topbar turned off, or its menus hidden or replaced), it is the way to the manager, which must stay reachable
     host.views.add("status", {
       id: "new-extensions",
       mount(container) {
         const draw = () => {
           const count = extensionsStore.all().filter(r => r.status == "nova").length;
-          container.replaceChildren(count ? el("button", {
+          const menusShown = views.visible("topbar").some(v => v.id == "menus" && v.owner == "topbar");
+          const label = count ? `${count} ${count == 1 ? "extensão nova" : "extensões novas"}`
+            : !menusShown && workspace.root && !isMobile() ? "Extensões" : "";
+          container.replaceChildren(label ? el("button", {
             class: "quiet status-item", on: { click: () => void commands.run("extensions.manage") },
-          }, `${count} ${count == 1 ? "extensão nova" : "extensões novas"}`) : "");
+          }, label) : "");
         };
         draw();
-        return extensionsChanged.on("change", draw);
+        const offs = [extensionsChanged.on("change", draw), viewsChanged.on("change", draw), appEvents.on("workspace-opened", draw)];
+        return () => { for (const off of offs) off(); };
       },
     });
   },

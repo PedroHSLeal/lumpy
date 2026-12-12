@@ -170,7 +170,7 @@ export function createDialogs(host: Host): Dialogs {
     },
 
     async loading(work) {
-      const handle = host.modals.open((container) => {
+      const handle = await host.modals.open((container) => {
         container.classList.add("loading");
         container.setAttribute("role", "status");
         container.setAttribute("aria-live", "polite");

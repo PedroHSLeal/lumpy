@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { useApp, entry, editor, menu, typeAtEndOf } from "./lib.mjs";
-import { vaultWith, openManager, statusOf, eventually } from "./extensions-lib.mjs";
+import { vaultWith, openManager, statusOf, statusBar, eventually } from "./extensions-lib.mjs";
 
 const app = useApp();
 
@@ -107,6 +107,27 @@ test("um bloco cuja extensão quebra mostra que a extensão falhou e guarda o te
     assert.match(await eventually(page, () => alert.innerText().then(t => /a extensão falhou/.test(t) && t)), /bloco-ruim.*a extensão falhou — init falhou/s);
     await menu(page, "Arquivo", "Salvar Arquivo");
     assert.equal(await app.waitForVaultFile(page, "bloco.md", note), note);
+    assert.deepEqual(errors, []);
+  } finally { await close(); }
+});
+
+const LISTENER = `export const meta = { name: "Ouvinte" };
+export default function (host) {
+  host.on("note-opened", () => { throw new Error("o ouvinte quebrou"); });
+  host.views.add("status", { id: "ouvinte", mount(c) { c.textContent = "ouvinte ligado"; } });
+}
+`;
+
+test("um ouvinte de evento que lança desliga só a sua extensão, com o erro no gerenciador", async () => {
+  const { page, errors, close } = await app.open({ vault: vaultWith({ "ouvinte.js": LISTENER, "boa.js": GOOD }) });
+  try {
+    await app.openWorkspace(page);
+    await statusBar(page).getByText("ouvinte ligado").waitFor();
+    await entry(page, "README.md").click();
+    await statusBar(page).getByText("ouvinte ligado").waitFor({ state: "detached" });
+    await statusBar(page).getByText("a boa segue viva").waitFor();
+    await openManager(page);
+    assert.match(await statusOf(page, "Ouvinte"), /erro: o ouvinte quebrou/);
     assert.deepEqual(errors, []);
   } finally { await close(); }
 });

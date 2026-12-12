@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { useApp, entry, editor, menu, typeAtEndOf } from "./lib.mjs";
-import { vaultWith, openManager, extensionRow, replaceInEditor, statusBar } from "./extensions-lib.mjs";
+import { vaultWith, openManager, extensionRow, replaceInEditor, statusBar, statusOf, decisionsFile, eventually } from "./extensions-lib.mjs";
 import { COUNTER_EXTENSION, counterBlock } from "./fixtures/extensions.mjs";
 
 const app = useApp();
@@ -131,6 +131,27 @@ test("desligar e ligar uma extensão no gerenciador vale na hora", async () => {
     await toggle.check();
     await statusBar(page).getByText("estou aqui").waitFor();
     assert.ok(await stillSamePage(page));
+    assert.deepEqual(errors, []);
+  } finally { await close(); }
+});
+
+const styled = (withStyles) => `export const meta = { name: "Estilosa" };
+export default function (host) {
+  ${withStyles ? 'host.styles.add(".status-bar { color: red; }");' : ""}
+  host.views.add("status", { id: "estilosa", mount(c) { c.textContent = "estilosa em sandbox"; } });
+}
+`;
+
+test("salvar a extensão parada recarrega ela, seja qual for o motivo (aqui, 'precisa do modo normal')", async () => {
+  const { page, errors, close } = await app.open({ vault: vaultWith({ "estilosa.js": styled(true) }, decisionsFile({ estilosa: "sandbox" })) });
+  try {
+    await app.openWorkspace(page);
+    const dialog = await openManager(page);
+    assert.match(await eventually(page, () => statusOf(page, "Estilosa").then(t => /precisa/.test(t) && t)), /precisa do modo normal/);
+    await dialog.getByText("estilosa.js", { exact: true }).click();
+    await dialog.getByText("estilosa em sandbox").waitFor();
+    await replaceInEditor(page, dialog, styled(false));
+    assert.match(await eventually(page, () => statusOf(page, "Estilosa").then(t => /carregada/.test(t) && t)), /carregada · sandbox/);
     assert.deepEqual(errors, []);
   } finally { await close(); }
 });

@@ -11,7 +11,7 @@
 // again is marked "não respondeu". Its blocks show the error container over their last pushed markdown.
 import { el } from "../dom";
 import { createHost, NormalModeOnlyError } from "../extensions/host";
-import { modals, reportFailure, type Channel, type Mount, type MountContext } from "../extensions/registry";
+import { commands, MANAGER_ID, modals, reportFailure, views, type Channel, type Mount, type MountContext } from "../extensions/registry";
 import { extensionsStore } from "../stores/extensions";
 import { EXTENSION_FOLDER } from "../stores/workspace";
 import { createBox, hostSource } from "./box";
@@ -21,6 +21,12 @@ export type Permissions = { workspace?: "read" | "write", note?: "read" | "write
 const PING_EVERY = 1000;
 const HANG_AFTER = 10_000;
 const PROBATION = 2500;
+
+/** A box (or its extension) that didn't answer in time. */
+export class UnresponsiveError extends Error {
+  name = "UnresponsiveError";
+  constructor() { super("a extensão não respondeu"); }
+}
 
 /** Declared permissions, normalised (unknown keys dropped, hosts as origins, sorted). */
 export function normalizePermissions(value: unknown): Permissions {
@@ -84,8 +90,8 @@ export async function probe(files: Record<string, string>, entry: string): Promi
   document.body.append(holder);
   const box = createBox(holder, { hosts: [], handlers: {}, hidden: true });
   try {
-    await withTimeout(box.ready, HANG_AFTER, "a extensão não respondeu");
-    const result = await withTimeout(box.peer.request("load", { files, entry, role: "probe" }), HANG_AFTER, "a extensão não respondeu");
+    await withTimeout(box.ready, HANG_AFTER);
+    const result = await withTimeout(box.peer.request("load", { files, entry, role: "probe" }), HANG_AFTER);
     return { permissions: normalizePermissions(result?.permissions), meta: result?.meta ?? null };
   } finally {
     box.destroy();
@@ -107,13 +113,18 @@ function whenConnected(element: HTMLElement): Promise<boolean> {
   });
 }
 
-function withTimeout<T>(promise: Promise<T>, ms: number, message: string): Promise<T> {
-  return Promise.race([promise, new Promise<T>((_, reject) => setTimeout(() => reject(new Error(message)), ms))]);
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return Promise.race([promise, new Promise<T>((_, reject) => setTimeout(() => reject(new UnresponsiveError()), ms))]);
 }
 
-const insideLumpy = (path: unknown) => {
-  const clean = String(path ?? "").split("/").filter(p => p && p != ".").join("/");
-  return clean == EXTENSION_FOLDER || clean.startsWith(`${EXTENSION_FOLDER}/`) || clean.split("/").includes("..");
+/**
+ * A path a sandboxed extension may not touch: `.lumpy/` or anything under it, compared without case (the folder
+ * may sit on a case-insensitive disk, where `.LUMPY/x.js` is the same file, and Windows ignores trailing dots and
+ * spaces), or any path that climbs with `..`.
+ */
+export const insideLumpy = (path: unknown) => {
+  const parts = String(path ?? "").split(/[\\/]/).filter(p => p && p != ".");
+  return parts.includes("..") || parts[0]?.replace(/[. ]+$/, "").toLowerCase() == EXTENSION_FOLDER.toLowerCase();
 };
 
 /** Start a sandboxed extension: its main box, and the bridge that applies its calls. Resolves when activated. */
@@ -138,6 +149,13 @@ export async function startSandboxed(id: string, name: string, files: Record<str
       throw error;
     }
   };
+  /** The manager's views and commands can't be replaced or hidden from a sandbox: the call fails the extension. */
+  const notTheManager = (call: string, owned: boolean) => {
+    if (!owned) return;
+    const error = new Error(`${call}: o gerenciador de extensões não pode ser trocado nem escondido no sandbox`);
+    reportFailure(id, error, call);
+    throw error;
+  };
 
   /** A mount that puts a box in the container and runs the extension's mount for `role`/`target` there. */
   const boxMount = (role: "view" | "file-view" | "block" | "dialog", target: string, extra: Record<string, unknown> = {}): Mount =>
@@ -159,7 +177,7 @@ export async function startSandboxed(id: string, name: string, files: Record<str
       // keep the shared sandbox process busy for the boxes made after it)
       const cleanup = () => { off(); box.destroy(); };
       try {
-        await withTimeout(box.ready, HANG_AFTER, "a extensão não respondeu");
+        await withTimeout(box.ready, HANG_AFTER);
         await box.peer.request("load", {
           files, entry, role, target, ...extra,
           ctx: { extension: id, channel: 1, path: ctx.path },
@@ -173,9 +191,18 @@ export async function startSandboxed(id: string, name: string, files: Record<str
     };
 
   const bridge: Record<string, (args: any) => unknown> = {
-    "views.add": ([region, view]) => host.views.add(region, { id: String(view?.id), mount: boxMount("view", String(view?.id)) }),
-    "views.remove": ([viewId]) => host.views.remove(String(viewId)),
-    "commands.add": ([command]) => host.commands.add({ id: String(command.id), name: String(command.name ?? command.id), keys: command.keys, run: (...args: unknown[]) => command.run(...args) }),
+    "views.add": ([region, view]) => {
+      notTheManager("views.add", views.isOwnedBy(String(view?.id), MANAGER_ID));
+      host.views.add(region, { id: String(view?.id), mount: boxMount("view", String(view?.id)) });
+    },
+    "views.remove": ([viewId]) => {
+      notTheManager("views.remove", views.isOwnedBy(String(viewId), MANAGER_ID));
+      host.views.remove(String(viewId));
+    },
+    "commands.add": ([command]) => {
+      notTheManager("commands.add", commands.isOwnedBy(String(command?.id), MANAGER_ID));
+      host.commands.add({ id: String(command.id), name: String(command.name ?? command.id), keys: command.keys, run: (...args: unknown[]) => command.run(...args) });
+    },
     "commands.run": ([commandId, ...args]) => host.commands.run(String(commandId), ...args),
     "menus.add": ([menuId, entry]) => host.menus.add(String(menuId), { command: String(entry.command), when: entry.when, enabled: entry.enabled }),
     "modals.open": ([source, options]) => {
@@ -240,7 +267,7 @@ export async function startSandboxed(id: string, name: string, files: Record<str
     main.destroy();
     holder.remove();
   });
-  await withTimeout(main.ready, HANG_AFTER, "a extensão não respondeu");
+  await withTimeout(main.ready, HANG_AFTER);
   await main.peer.request("load", { files, entry, role: "main" });
   record.lastAnswer = Date.now();
   startMonitor();
