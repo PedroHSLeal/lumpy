@@ -77,7 +77,7 @@ export const managerBuiltin: Builtin = {
             const box = el("div", { class: "code-body" });
             editorHost.append(box);
             editor = createCodeEditor(box, {
-              value, path, fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+              value, path,
               onChange: (text) => { changed = text; save.hidden = false; },
               onSave: () => void saveFile(),
             });

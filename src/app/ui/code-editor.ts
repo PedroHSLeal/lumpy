@@ -54,20 +54,21 @@ function addHostTypes() {
 export type CodeEditorOptions = {
   value: string,
   path: string,
-  fontFamily?: string,
   onChange?: (value: string) => void,
   onSave?: () => void,
 };
 
+/** Every Monaco editor in the app uses JetBrains Mono (the @font-face is in src/main.scss). */
+const CODE_FONT = "'JetBrains Mono', ui-monospace, monospace";
+
 /** Create a Monaco editor filling `container`; returns it with a dispose function. */
 export function createCodeEditor(container: HTMLElement, options: CodeEditorOptions) {
   addHostTypes();
-  const family = (options.fontFamily ?? "'Courier Prime'").split(",")[0].trim();
   // Monaco measures characters when it is created: once the font arrives it measures again
-  document.fonts.load(`14px ${family}`).then(() => monaco.editor.remeasureFonts()).catch(() => { });
+  document.fonts.load("14px 'JetBrains Mono'").then(() => monaco.editor.remeasureFonts()).catch(() => { });
   const editor = monaco.editor.create(container, {
     theme: "reparticao",
-    fontFamily: options.fontFamily ?? "'Courier Prime', ui-monospace, monospace",
+    fontFamily: CODE_FONT,
     fontSize: 14,
     value: options.value,
     language: languageOf(options.path),
