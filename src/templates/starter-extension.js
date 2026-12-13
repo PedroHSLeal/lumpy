@@ -7,6 +7,10 @@ export const meta = {
   description: "Mostra quantas palavras a nota aberta tem, na barra de status.",
 };
 
+// Em sandbox, a extensão só vê o que declara aqui (e você aprova). Ler a nota aberta pede note: "read".
+// No modo normal isto não muda nada.
+export const permissions = { note: "read" };
+
 export default async function (host) {
   host.views.add("status", {
     id: "contador-de-palavras",
