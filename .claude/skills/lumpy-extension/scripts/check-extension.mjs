@@ -7,7 +7,7 @@
 //   --mode        "normal" (default) or "sandbox"; in sandbox the permission dialog is approved automatically
 //   --file        copy a file into the test vault's root (a note with your block, a .csv for a file view…); repeatable
 //   --open        a vault file to open after the workspace loads (default: the first --file, else README.md)
-//   --do          an interaction to run, in order, after the file opens (repeatable):
+//   --do          an interaction to run, in order, once the extension has loaded (repeatable):
 //                   type:<text>     type at the cursor in the note (focuses the end of the note first if nothing is focused)
 //                   press:<keys>    a Playwright key combo, e.g. press:Control+Shift+D
 //                   click:<text>    click the first element showing <text>, in the page or inside a sandbox box
@@ -134,48 +134,13 @@ try {
     await page.waitForTimeout(800);
   }
 
-  // interactions (--do), so the check exercises the feature, not just the load
-  const editor = page.locator(".ProseMirror").first();
-  for (const action of opt.do) {
-    const [kind, ...rest] = action.split(":"); const arg = rest.join(":");
-    await approve();
-    if (kind == "type") {
-      if (!(await editor.evaluate(el => el.contains(document.activeElement)).catch(() => false))) {
-        await editor.click(); await page.keyboard.press("Control+End");
-      }
-      await page.keyboard.type(arg);
-    } else if (kind == "press") {
-      await page.keyboard.press(arg);
-    } else if (kind == "click") {
-      let done = false;
-      for (const frame of page.frames()) {
-        const target = frame.getByText(arg).first();
-        if (await target.count().catch(() => 0)) { await target.click({ timeout: 3000 }); done = true; break; }
-      }
-      if (!done) throw new Error(`--do click: nada mostra "${arg}"`);
-    } else if (kind == "wait") {
-      await page.waitForTimeout(Number(arg));
-    } else if (kind == "save") {
-      // after a click inside a sandbox box the keyboard focus is in the box's frame: bring it back to the note
-      await editor.focus().catch(() => { });
-      await page.keyboard.press("Control+S");
-      await page.waitForTimeout(800);
-    } else throw new Error(`--do desconhecido: ${action}`);
-    await page.waitForTimeout(300);
-  }
-  if (opt.do.length) {
-    report.after = {
-      statusBar: await page.getByRole("contentinfo", { name: "Barra de status" }).innerText().catch(() => null),
-      note: (await editor.innerText().catch(() => null))?.slice(0, 2000) ?? null,
-    };
-    if (opt.do.includes("save") && toOpen) {
-      report.after.saved = await page.evaluate(async (p) => {
-        let dir = window.__vault; const parts = p.split("/");
-        for (const d of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(d);
-        return (await (await dir.getFileHandle(parts.at(-1))).getFile()).text();
-      }, toOpen).catch(() => null);
-    }
-  }
+  // one FrameLocator per sandbox box inside `scope` (as e2e/extensions-lib.mjs finds them)
+  const boxesIn = async (scope) => {
+    const wrappers = scope.getByTitle("extensão em sandbox");
+    const out = [];
+    for (let i = 0; i < await wrappers.count(); i++) out.push(wrappers.nth(i).contentFrame().getByTitle("conteúdo da extensão").contentFrame());
+    return out;
+  };
 
   // the extensions manager shows the status of every extension
   await click(page.getByRole("button", { name: "Projeto", exact: true }), "menu Projeto");
@@ -201,6 +166,57 @@ try {
   await page.screenshot({ path: report.screenshots.manager });
   await click(dialog.getByRole("button", { name: "Fechar" }), "fechar o gerenciador");
   await page.waitForTimeout(500);
+  // interactions (--do), once the extension has settled, so the check exercises the feature, not just the load
+  const editor = page.locator(".ProseMirror").first();
+  for (const action of opt.do) {
+    const [kind, ...rest] = action.split(":"); const arg = rest.join(":");
+    await approve();
+    if (kind == "type") {
+      if (!(await editor.evaluate(el => el.contains(document.activeElement)).catch(() => false))) {
+        await editor.click(); await page.keyboard.press("Control+End");
+      }
+      await page.keyboard.type(arg);
+    } else if (kind == "press") {
+      await page.keyboard.press(arg);
+    } else if (kind == "click") {
+      let done = false;
+      for (const scope of [page, ...await boxesIn(page)]) {
+        const target = scope.getByText(arg).first();
+        if (await target.count().catch(() => 0)) { await target.click({ timeout: 3000 }); done = true; break; }
+      }
+      if (!done) throw new Error(`--do click: nada mostra "${arg}"`);
+    } else if (kind == "wait") {
+      await page.waitForTimeout(Number(arg));
+    } else if (kind == "save") {
+      // after a click inside a sandbox box the keyboard focus is in the box's frame: bring it back to the note
+      await editor.focus().catch(() => { });
+      await page.keyboard.press("Control+S");
+      await page.waitForTimeout(800);
+    } else throw new Error(`--do desconhecido: ${action}`);
+    await page.waitForTimeout(300);
+  }
+  // the status bar's own text plus what sandbox boxes draw inside it (a box is a frame inside a wrapper frame)
+  const statusBarText = async () => {
+    const bar = page.getByRole("contentinfo", { name: "Barra de status" });
+    const texts = [await bar.innerText().catch(() => "")];
+    for (const box of await boxesIn(bar)) texts.push(await box.locator("body").innerText().catch(() => ""));
+    return texts.map(t => t.trim()).filter(Boolean).join(" | ");
+  };
+  if (opt.do.length) {
+    report.after = {
+      statusBar: await statusBarText(),
+      note: (await editor.innerText().catch(() => null))?.slice(0, 2000) ?? null,
+    };
+    if (opt.do.includes("save") && toOpen) {
+      report.after.saved = await page.evaluate(async (p) => {
+        let dir = window.__vault; const parts = p.split("/");
+        for (const d of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(d);
+        return (await (await dir.getFileHandle(parts.at(-1))).getFile()).text();
+      }, toOpen).catch(() => null);
+    }
+  }
+
+
   report.screenshots.app = join(out, "app.png");
   await page.screenshot({ path: report.screenshots.app });
 } catch (e) {
