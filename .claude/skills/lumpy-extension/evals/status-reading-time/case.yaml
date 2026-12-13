@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: status-reading-time
+expected_outcome: |
+  A vault extension in ./vault/.lumpy/ adds a status-bar view showing the open note's reading time at 200 words per minute, updates when the note changes, cleans up on unload, and was shown to load in the real app in normal mode.

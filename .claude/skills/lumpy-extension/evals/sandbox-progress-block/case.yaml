@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: sandbox-progress-block
+expected_outcome: |
+  A vault extension in ./vault/.lumpy/ registers an HTML block <progresso-tarefas> that counts [x] and [ ] lines and draws a progress bar, keeps the block's markdown intact on save, works in sandbox mode (declares only the permissions it needs), and was shown to load and render in sandbox mode with a note that uses the block.
