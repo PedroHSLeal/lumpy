@@ -1,7 +1,7 @@
 ---
-status: draft
+status: done
 priority: 5
-attempts: 0
+attempts: 1
 ---
 
 # Characterization browser specs for the current interface
@@ -130,3 +130,36 @@ Every flow
 ## Log
 
 - 2026-12-02: spec written from the `/grill-with-docs` session on the plain-DOM rewrite. Status left `draft` until `design/redesign` is merged.
+- 2026-12-11 attempt 1 (interactive, the user asked to start; `design/redesign` is on `master` as `7b23d30`):
+  - **Added** 40 browser specs in 8 files, one per flow group: `e2e/002-{welcome,topbar,file-tree,notes,saving,toolbar,extensions,mobile}.e2e.mjs`. The extension source lives in `e2e/fixtures/extensions.mjs`, a `<lumpy-contador>` HTML block rendered as a "Contador: N" button. `verify`: **PASS** (41/41 browser specs, stable over 3 runs).
+  - **Characterization, not TDD.** These specs passed from the start by design. GOALS' "fails before the change" rule cannot apply to them.
+  - **No production code changed.** Every control a spec reaches already had a role and accessible name, so idea 003 inherits no added names.
+  - **Harness additions in `e2e/lib.mjs`:**
+    - `open({ viewport })`.
+    - `writeVaultFile` (for "Recarregar Workspace").
+    - `listVault` and `waitForVaultFile`, to read what was written to disk.
+    - Shared locators: `editor`, `entry`, `openedTab`, `menu`, `openMenu`, `menuItem`, `submitName`, `typeAtEndOf`. They live in the harness on purpose: if the rewrite changes a role (topbar items are `button`s today and could become `menuitem`s), idea 003 edits `lib.mjs` and the spec files stay unchanged.
+  - **The harness now runs offline.** Every request not served by the dev server gets an empty 200. Without this, the starter extension downloaded `@strudel/repl` from unpkg. Idea 003 inherits this.
+  - **Gaps.** These flows are broken today. They are not pinned, or are pinned only up to where they break. Idea 003 must close them:
+    1. **Story 5, Tour:** the button does nothing and the Welcome screen stays (code-review 1.12). No spec.
+    2. **Story 20, unsaved edits lost on switching notes:** even switching through "Abertos" loses them. `Editor.vue`'s `updateFile` reloads the note from the file handle on every switch and ignores the opened-files cache. This is new, beyond code-review 1.4. No spec.
+    3. **Story 30, "Salvar" in the Extensões dialog throws** `Cannot read properties of undefined (reading 'saveFile')`: `ExtensionModal.vue` calls `useFileSystem()` with no backend. Pinned only up to "the file opens in the code editor".
+    4. **Story 14, deleting a nested folder** silently does nothing: the folder stays and no error is shown (code-review 1.7). Only top-level folder delete is pinned.
+    5. **Story 23, tight lists:** `* um\n* dois` is written back as a loose list (`* um\n\n* dois`). The round-trip spec uses loose lists, which come back unchanged. Headings, emphasis, links, code blocks and HTML blocks round-trip exactly.
+  - **Story 15 passes today.** An open folder stays open after a create or rename inside it. Code-review 1.14 (the open state is kept by position) does not show with these vaults.
+  - **`/code-review`.**
+    - Standards had no hard violations. I fixed the duplicated locators by moving them into the harness, and fixed the `openedTab` matching, which escaped only the first dot and matched substrings.
+    - Spec: I fixed story 35's weak assertion. The empty state is now shown to exist and to be covered by the rail.
+    - Left as is: story 16 checks the path is visible, not that it sits next to "Arquivo", because tying the two together would mean relying on DOM shape. Story 4 also pins closing with Escape. Monaco content is found by its rendered text.
+  - **Done when:**
+    - Every story has a passing spec, except the 5 gaps above.
+    - The specs use only roles, names and text, apart from the allowed ProseMirror/Monaco exceptions.
+    - `npm run verify` passes.
+
+## Review
+
+Branch `idea/002-characterization-browser-specs` (worktree `.claude/worktrees/idea-002-characterization-browser-specs`).
+
+1. `npm run test:e2e` in the worktree runs 41 specs, all green. Add `HEADED=1` to watch them.
+2. Read the **Gaps** in the Log above: they are idea 003's extra to-do list.
+3. After merging: `npm run ideas -- --clean 002`.

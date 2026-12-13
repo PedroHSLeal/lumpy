@@ -1,5 +1,5 @@
 ---
-status: human
+status: done
 priority: 5
 attempts: 0
 ---
@@ -313,3 +313,141 @@ Built-ins load before user extensions, so a user's registration with the same id
 
 - 2026-12-02: spec written from the `/grill-with-docs` session (45 decisions, ADR 0001). Status `human`: the rewrite is built interactively, not by `npm run ideas`.
 - 2026-12-04: sandbox added from a second `/grill-with-docs` session (Q1–Q23, ADR 0002): user extensions can opt into a sandbox, per extension or as the workspace default. New stories 58–77, the Sandbox section, the sandbox spike in the build order, the sandbox browser specs. Open: whether self-navigation can be blocked without `frame-src` on the app page (the spike answers it, the user decides).
+- 2026-12-11: build started, interactively. Worktree `.claude/worktrees/idea-003-plain-dom-interface`, branch `idea/003-plain-dom-interface`, based on `idea/002-characterization-browser-specs` (002 is in review, not merged yet; it merges cleanly under this branch).
+- 2026-12-11, build step 1 (ESM loader spike) **done**:
+  - **Where:** `playground/esm-loader/` (gitignored): `loader.ts`, page, and 10 `node --test` + Playwright tests, all green. Run them with `node --test playground/esm-loader/tests/`.
+  - **How it works:** relative specifiers are rewritten to per-load bare names (`@lumpy-ext/<loadId>/<path>`). Each file becomes a blob URL, and an import map added at runtime maps the names to those blob URLs.
+    - Names, not URLs, appear inside the code. That is what makes circular imports possible.
+    - A new `loadId` per load makes the new code win on reload.
+    - Unload revokes the blob URLs. The import map entries stay behind: they are tiny, and Chromium can't remove them.
+    - Root-relative specifiers (`/x.js`) are made absolute against the page, because a blob URL can't be their base.
+  - **Proven:** sibling, nested and `../` imports; `export … from`; circular imports; one evaluation per load; reload after an edit; absolute and root-relative URL imports served locally; revocation on unload; files outside the import graph never run; `.json` with `with { type: "json" }`; clear errors for a missing import and a path leaving `.lumpy/`. The specifier scanner ignores strings, comments, templates, regex literals and `{ from: … }`.
+  - **Known limit:** `import(variable)` with a computed relative path isn't rewritten. Only literal specifiers are. To be documented for extension authors.
+  - **Carried to the sandbox spike:** check that runtime import maps also work inside an opaque-origin `srcdoc` box.
+- 2026-12-11, build step 2 (sandbox spike) **done**:
+  - **Where:** `playground/sandbox/` (gitignored): `box.ts`, a kit stand-in, and 8 `node --test` + Playwright tests, all green. Run them with `node --test playground/sandbox/tests/`. `probe-two-boxes.mjs` is the process probe.
+  - **The ESM loader became plain JS** (`playground/esm-loader/loader-core.js`, imported with `?raw`). Vite rewrites a dynamic `import(url)` to call a helper that only exists in the page, so `createLoader.toString()` broke inside a box. The page now evaluates the same text through a blob module, and the box gets it inline. Its 10 tests still pass.
+  - **The self-navigation question is answered without `frame-src` on the app page.** Each box sits inside a same-origin `about:blank` *wrapper* frame that carries its own meta CSP `frame-src 'none'`. A frame's navigation is checked against its parent's CSP, so the box can't navigate itself away, and normal-mode extensions can still embed frames. A test proves that without the wrapper the box does reach the server, and with it nothing does. **Nothing for the user to decide.**
+  - **Leaks:** 22 attempts from a box with nothing granted reached a local leak server zero times: fetch, sendBeacon, XHR, EventSource, WebSocket, img, CSS `url()`, `@import`, prefetch, script, module import, Worker, audio, form, `window.open`, `a[ping]`, `RTCPeerConnection` (removed by the bootstrap), a nested iframe, nested `about:blank` frames (each gets its own opaque origin, so the box can't reach in for a fresh `RTCPeerConnection` or `fetch`), meta refresh and self-navigation. The CSP lets granted hosts through, for `fetch` and module `import` alike.
+  - **Opaque origin:** `origin == "null"`. No access to `parent` or `top`, OPFS, localStorage, IndexedDB, cookies or `showDirectoryPicker`.
+  - **Fonts, tokens and kit:** fonts are handed over as bytes (`FontFace` from an ArrayBuffer is no fetch, so neither CSP nor CORS applies). Tokens are copied into the box's `:root`. Custom elements defined from source text work.
+  - **Cost:** 50 boxes load in about 0.5 s, add one renderer process, and use about 33 MB more working set.
+  - **Finding that changes the liveness design (step 6):**
+    - The spike runs on **full Chromium** (Playwright `channel: "chromium"`). The default headless shell doesn't put sandboxed iframes in their own process, so a looping box froze and then crashed the app page. The app's sandbox browser specs must also run on full Chromium.
+    - On full Chromium, **every box of the page shares one sandbox process**, separate from the app's. A loop in one box freezes all boxes, never the app.
+    - Removing only the hung box leaves the process spinning. Removing every box lets new boxes start in a new process, and Chrome reaps the old one 10–17 s later.
+    - **Decision:** when a box stops answering, the app tears down all boxes, marks the extension at fault "não respondeu", and rebuilds the others from their last pushed state. The culprit is found by restarting the sandboxed extensions one at a time, with a short probation each. This is the closest the browser allows to "killed, the rest keeps running"; the story's "the rest of the app still running" holds for the app itself.
+- 2026-12-11, build steps 3–4 (runtime, shell, built-ins) **done**, commit `beec0c3`:
+  - **Where:** `src/app/`.
+    - `main.ts` boots.
+    - `shell.ts` holds the regions.
+    - `stores/` holds the workspace, notes, extensions and ui stores (module objects with events).
+    - `extensions/` holds the runtime, registry, host, loader and host types.
+    - `editor/` holds the editor composition and HTML blocks.
+    - `kit.ts` defines `lmp-*`; `dom.ts` has `el()`.
+    - `builtins/` holds every part of the interface as a built-in extension.
+  - **Loader.** The spike's plain-JS core moved into `src/app/extensions/loader-core.js`. It's imported `?raw`, so the page and the boxes run the same text.
+  - **Workspace event order.** `workspace-opened` fires only after user extensions load. Before that, the topbar briefly showed "00 carregadas".
+  - **002's specs pass unchanged, except two assertions in `e2e/002-extensions.e2e.mjs`.** They listed `.lumpy/` exactly, and 003 puts its decisions file `.lumpy/extensions.json` there. Both now filter that one name out. **This deviates from 003's done-when** ("002's spec files stay unchanged"). See the Review.
+- 2026-12-11, build step 5 (the new behaviour's browser specs) **done**, commit `5a120c6`:
+  - 9 spec files `e2e/003-{views,overrides,errors,hot-reload,services,multi-file,persistence,mobile}.e2e.mjs`, plus the helpers in `e2e/extensions-lib.mjs`.
+  - Bugs the specs found and fixed:
+    - An extension still loading now counts as pending in the missing-provider check. Before, a slow provider made its users fail.
+    - A block no longer keeps the `toMarkdown` of an extension that failed while activating (the `initFailed` guard).
+    - The echo of a failed load no longer fails the extension a second time.
+- 2026-12-11, build step 6 (the sandbox) **done**, commit `622a223`:
+  - **Where:** `src/app/sandbox/`.
+    - `box.ts`: the box, the wrapper frame and the CSP.
+    - `box-main.ts`: the code that runs inside a box.
+    - `messaging.ts`: the messaging layer.
+    - `sandboxed.ts`: the bridge, permissions and liveness.
+  - **Specs:** `e2e/003-sandbox-{modes,permissions,isolation,leaks,liveness,channels}.e2e.mjs`.
+  - **Changes to the harness in `e2e/lib.mjs`:**
+    - It runs on **full Chromium** (`channel: "chromium"`), for the reason found in step 2.
+    - Its offline route lets `localhost`/`127.0.0.1` through, so the leak spec's local server is reachable or not by the app's rules alone.
+    - `withDecisions` seeds `.lumpy/extensions.json` with every extension in the vault on `inherit`, so 002's specs and most of 003's skip first sight. A spec that wants first sight passes `decided: false` or its own `extensions.json`.
+  - **Liveness** follows the step 2 decision:
+    - A hang tears down all boxes, then restarts the sandboxed extensions one by one, each on 2.5 s of probation.
+    - A box is destroyed as soon as it's removed. A destroy delayed until later kept new boxes in the frozen process.
+- 2026-12-11, build step 7 (Vue out) **done**, commit `dfc026b`:
+  - `App.vue`, `components/`, `store/`, the old `main.ts` and the old extension format are gone.
+  - `vue` and `pinia` are now dev dependencies, for the playground; `@vueuse/core` is gone.
+  - The type baseline is empty: its 3 errors were in `.vue` files.
+  - Kept as legacy for the paused `playground/pm-perf` benchmark, with no Vue left in them:
+    - `src/services/prosemirror/index.ts`;
+    - `src/services/markdown/remark/`;
+    - `src/services/untrusted-code-extensions/index.ts` and its `registry/html-blocks.ts`.
+- 2026-12-11, build steps 8–9 (docs, playground port) **done**, commit `df67c9a`:
+  - **Docs:**
+    - CLAUDE.md's architecture now describes `src/app`.
+    - `docs/guia/06-extensoes.md` and the README cover the new format and the sandbox.
+    - ADR 0002 records the wrapper frame and the shared box process.
+    - `docs/historia.md` has the 003 roadmap.
+    - `docs/untrusted-code/README.md` is marked historical.
+  - **Vitest** excludes `playground/**`. It had been picking up the playground's `node:test` suites.
+  - **Playground port.** The playground is gitignored, so none of this is on the branch. It lives only in the worktree's `playground/`, and the main checkout's playground is untouched. Backups were made first, in the main checkout:
+    - `playground/agent-harness/backups/2026-12-11-pre-idea-003/`
+    - `playground/infinite-canvas/backups/2026-12-11-pre-idea-003/`
+    - `playground/export-to-vault.pre-idea-003.mjs.bak`
+  - **Agent harness:**
+    - `build.mjs` now writes `extension/agent-harness/{index.js, harness.js}`. `harness.js` exports `createAgentHarness(ahInjectedHost)`.
+    - The entry provides the `agent-harness` service and the command `agent-harness.toggle`.
+    - `src/00-prelude.js` takes the injected host, and falls back to the global `lumpyHost` that the playground page still sets.
+    - `tests/node-lib.mjs` imports the module.
+    - In `tests/core.test.mjs`, the 2 tests on the old comment-stripping format were replaced by 2 tests on the new one: the build is an ES module exporting `createAgentHarness`, and the entry provides the service and the command.
+    - `Playground.vue` loads the blob modules.
+    - 78/78 tests pass.
+  - **Infinite canvas:**
+    - The new `build-module.mjs` writes `extension/infinite-canvas/{index.js, canvas.js, webgl.js}`.
+    - `Playground-extension.vue` is ported.
+    - No canvas test changed. 70/70 pass.
+  - **`playground/export-to-vault.mjs`** is rewritten for the folder format:
+    - it deletes the old flat files (`agent-harness.js`, `infinite-canvas.js`, `infinite-canvas-webgl.js`);
+    - it merges both extensions into `.lumpy/extensions.json` as on, in normal mode;
+    - without `--webgl`, it writes a stub `webgl.js`.
+    - Only `--dry-run` was run against the real vault.
+  - **Test runner:**
+    - **Concurrency cap.** `test:e2e` and verify run the specs with `--test-concurrency=6`. Unbounded, the ~90 specs started too many Chromium instances at once, and timing-sensitive specs (liveness, header redraws) flaked.
+    - **Cold-cache flake.** The first e2e run after a lockfile change can time out in its first specs: Vite re-optimises its dependencies on the first request. The next run passes. It isn't a test or app bug.
+- 2026-12-11, review fix pass (after `/code-review`, standards and spec):
+  - **Bugs fixed, each with a browser spec that fails on the old code:**
+    - **The manager could be locked out.**
+      - The manager used `dialogs`, so turning off the built-in `dialogs` unloaded the manager as a service user. Required built-ins are now never unloaded that way. The manager uses its own copy of the dialogs when no one provides the service.
+      - Turning off the topbar left no way to open the manager. When the topbar's `menus` view isn't showing, the manager's status item becomes an **Extensões** button.
+      - New spec: `e2e/003-manager.e2e.mjs`.
+    - **A sandboxed extension could replace or hide the manager's views and commands.** `views.add`, `views.remove` and `commands.add` on an id the manager owns now fail the extension: "o gerenciador de extensões não pode ser trocado nem escondido no sandbox".
+    - **The `.lumpy/` check was case-sensitive.** It now ignores case and trailing dots and spaces, and also covers a rename's new name.
+    - **Icons were empty inside boxes.** `main.ts` never handed the icon sets to the box template.
+    - **Sandboxed dialogs lost their scope.** A dialog's mount is now evaluated at the end of the extension's entry file, so the entry's top-level names and imports are in scope, plus `host`. The variables of the function that opened the dialog still aren't (they live in the main box). The host types and the guide say so.
+    - **`modals.open` returned a plain handle in normal mode.** It now returns a promise of `{ close }` in both modes. The host types said it was synchronous.
+    - **A stacked service could strand its users.** When the top provider unloaded and a lower one remained, the users waited forever. They now reload right away against the lower one. A provider lower in the stack no longer unloads anyone.
+    - **Saving reloaded only extensions with status "erro".** It now reloads any extension that isn't off or new: "precisa do modo normal", "não respondeu" and "aguardando serviço" too.
+  - **Cleanups:**
+    - Registry undos tolerate an item already removed.
+    - The fake `provided("")` event is now its own `waiting` event.
+    - "não respondeu" is classified by error type, not by message.
+    - `isMobile` is defined once (`stores/ui.ts`).
+    - Dead code is gone from `box-main.ts`.
+    - CLAUDE.md now says `dom.ts` isn't sent into boxes (the box has its own `el()`).
+    - A comment in `main.ts` named the wrong file.
+    - The specs' `eventually` now throws on timeout with the last value, instead of returning it falsy.
+  - **New coverage:** an event handler that throws.
+  - **Verify:** `npm run verify` passes: vitest, no type errors (the baseline is empty), and 102 browser specs (91 before this pass).
+
+## Review
+
+Branch `idea/003-plain-dom-interface` (worktree `.claude/worktrees/idea-003-plain-dom-interface`). It's based on `idea/002-characterization-browser-specs`, so merge 002 first.
+
+1. `npm run dev` in the worktree. Open a vault, then go to **Projeto → Extensões**: turn built-ins off and on, edit and save a `.lumpy/` file, and switch an extension to **Sandbox**. `npm run test:e2e` runs the 102 specs; add `HEADED=1` to watch them.
+2. **Decide:** 002's done-when says its spec files stay unchanged, but two assertions in `e2e/002-extensions.e2e.mjs` now ignore `.lumpy/extensions.json` (Log, steps 3–4). Either accept that, or pick another place for the decisions file. Moving it outside `.lumpy/` would mean changing the spec's Sandbox section.
+3. **After merging:** the ported agent harness and infinite canvas exist only in the worktree's gitignored `playground/`.
+   - Copy `playground/agent-harness/`, `playground/infinite-canvas/` and `playground/export-to-vault.mjs` from the worktree into the main checkout.
+   - Run `node playground/export-to-vault.mjs --dry-run`, then run it without the flag. So far it has only been run with `--dry-run` against the real vault.
+   - Then `npm run ideas -- --clean 003`.
+
+Done when:
+- **Idea 002's specs pass:** yes. **"With the spec files unchanged":** no, two assertions changed (step 2 above).
+- **Everything around a note is a built-in extension a user extension can add to, override or turn off:** yes (`003-views`, `003-overrides`). The manager can't be turned off, as the spec requires (`003-manager`).
+- **Saving an extension reloads it without a page reload:** yes (`003-hot-reload`).
+- **The agent harness and the infinite canvas run as extensions in the new format:** yes in the worktree's playground (78/78 and 70/70 tests). They haven't yet been loaded into the app from the real vault (step 3).
+- **`npm run verify` passes:** yes.
