@@ -89,7 +89,7 @@ runFsaConformance({ name, createRoot, knownGaps });
 
 ### Deploy
 
-`.github/workflows/deploy-gh-pages.yml` builds and publishes to GitHub Pages on pushes to the **`gh-pages`** branch (not `main`), using `npm run build-only` — type errors do not block a deploy.
+`.github/workflows/deploy-gh-pages.yml` builds and publishes to GitHub Pages on pushes to **`master`** (the default branch; the git remote is also named `master`, so push with `git push master master`), using `npm run build-only` — type errors do not block a deploy.
 
 ## Idea loop (how features get built)
 
