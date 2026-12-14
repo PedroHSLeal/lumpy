@@ -17,6 +17,42 @@ const EXT = {
   "notas/extensao.md": "# Bloco de extensão\n\nO bloco abaixo é desenhado pela extensão da pasta .lumpy:\n\n<cartao-aviso>\nEste cartão foi renderizado por uma extensão JavaScript do próprio vault.\n</cartao-aviso>\n\nO resto do arquivo continua sendo markdown normal.\n",
 };
 
+// the "/" menu: two block extensions, one in normal mode and one in the sandbox
+const SLASH = {
+  "README.md": "# Meu vault\n\nPrimeiro parágrafo.\n\nUma linha que vai virar lista.\n",
+  ".lumpy/contador.js": `export default function (host) {
+  host.blocks.add({
+    tag: "lumpy-contador",
+    name: "Contador",
+    template: "5",
+    init(element, content) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.style.cssText = "margin:10px;padding:6px 14px;font:600 15px system-ui;border:1px solid #1c2433;background:#ece6f6;cursor:pointer";
+      const show = (n) => { button.dataset.n = String(n); button.textContent = "Contador: " + n; };
+      show(Number(String(content).trim()) || 0);
+      button.addEventListener("click", () => show(Number(button.dataset.n) + 1));
+      element.appendChild(button);
+    },
+    toMarkdown: (container, element) => element.querySelector("button").dataset.n,
+  });
+}
+`,
+  ".lumpy/cartao.js": `export default function (host) {
+  host.blocks.add({
+    tag: "cartao-aviso",
+    name: "Cartão de aviso",
+    template: "Este cartão roda numa sandbox.",
+    init(element, content) {
+      element.textContent = "💡 " + content.trim();
+      element.style.cssText = "display:block;padding:10px 14px;font:15px system-ui;border-left:4px solid #5b3fa6;background:#f4ecff";
+    },
+  });
+}
+`,
+  ".lumpy/extensions.json": JSON.stringify({ sandboxByDefault: false, extensions: { contador: { enabled: true, mode: "normal" }, cartao: { enabled: true, mode: "sandbox" } } }, null, 2) + "\n",
+};
+
 const scenes = {
   async "01-abrir-workspace"(page, h) {
     await h.wait(500);
@@ -160,11 +196,90 @@ const scenes = {
     await h.click(h.btn("Fechar"), { pause: 700 });
     await h.caption("");
   },
+
+  async "08-menu-de-barra"(page, h) {
+    const option = (group, name) => page.getByRole("listbox", { name: "Comandos" }).getByRole("group", { name: group }).getByRole("option", { name });
+    await h.openVault();
+    await h.caption("");
+    await h.click(h.tree("README.md"), { pause: 700 });
+
+    // 1. empty line: insert, filtered
+    await h.clickEnd(page.locator(".ProseMirror > p").first());
+    await h.press("Enter");
+    await h.caption("Digite / no começo de uma palavra: abre o menu de comandos");
+    await h.type("/", 0);
+    await h.wait(1800);
+    await h.caption("O que vem depois da / filtra a lista (sem ligar para acentos)");
+    await h.type("tit 2", 160);
+    await h.wait(1200);
+    await h.caption("Enter executa: numa linha vazia, o bloco entra no lugar dela");
+    await h.press("Enter");
+    await h.type("Seção nova", 90);
+    await h.wait(1000);
+
+    // 2. transform the current block
+    await h.caption("Num bloco com texto, «Transformar este bloco em» muda o tipo dele");
+    await h.clickStart(page.locator(".ProseMirror > p", { hasText: "Uma linha" }));
+    await h.type("/numerada", 110);
+    await h.wait(900);
+    await h.click(option("Transformar este bloco em", "Lista numerada"), { pause: 1200 });
+
+    // 3. insert below a block with text
+    await h.caption("«Inserir bloco» põe um bloco novo embaixo do atual");
+    await h.clickStart(page.locator(".ProseMirror > h1"));
+    await h.type("/citação", 110);
+    await h.wait(1000);
+    await h.press("Enter");
+    await h.type("Uma citação", 90);
+    await h.wait(1000);
+
+    // 4. "/" inside a word, arrows, Esc
+    await h.caption("No meio de uma palavra, a / é só texto");
+    await h.clickEnd(page.locator(".ProseMirror > h2"));
+    await h.press("Enter");
+    await h.type("e/ou ", 120);
+    await h.wait(900);
+    await h.caption("↑ ↓ escolhem o item, Esc fecha e deixa o texto");
+    await h.type("/título", 110);
+    await h.wait(500);
+    for (const key of ["ArrowDown", "ArrowDown", "ArrowDown", "ArrowUp"]) { await h.press(key); await h.wait(350); }
+    await h.press("Escape");
+    await h.wait(1100);
+    await page.keyboard.press("Shift+Home"); await h.wait(300);
+    await h.press("Backspace");
+
+    // 5. extension blocks, normal and sandboxed
+    await h.caption("Os blocos das extensões aparecem com o nome e o conteúdo inicial que elas dão");
+    await h.type("/conta", 110);
+    await h.wait(900);
+    await h.click(option("Blocos de extensões", "Contador"), { pause: 900 });
+    const counter = page.locator(".ProseMirror").getByRole("button", { name: /Contador/ });
+    await h.click(counter, { pause: 400 });
+    await h.click(counter, { pause: 700 });
+    await h.caption("…inclusive os de extensões em sandbox");
+    await h.clickEnd(page.locator(".ProseMirror > h2"));
+    await h.press("Enter");
+    await h.type("/aviso", 110);
+    await h.wait(900);
+    await h.press("Enter");
+    await h.wait(1800);
+
+    // 6. save
+    await h.caption("Carimbar grava tudo como markdown no arquivo");
+    await h.click(page.locator(".stamp-slot"), { pause: 1600 });
+    console.log("[08] conteúdo salvo:", JSON.stringify(await page.evaluate(async () => {
+      const d = await (await navigator.storage.getDirectory()).getDirectoryHandle("meu-vault");
+      return (await (await d.getFileHandle("README.md")).getFile()).text();
+    })));
+    await h.caption("");
+  },
 };
+
+const EXTRA = { "07-extensoes": EXT, "08-menu-de-barra": SLASH };
 
 for (const [name, fn] of Object.entries(scenes)) {
   if (only.length && !only.includes(name)) continue;
   try {
-    await record(name, OUT, fn, { extra: name === "07-extensoes" ? EXT : undefined });
+    await record(name, OUT, fn, { extra: EXTRA[name] });
   } catch (e) { console.log("FAIL", name, e.message.split("\n")[0]); }
 }

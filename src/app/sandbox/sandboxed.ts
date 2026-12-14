@@ -222,6 +222,8 @@ export async function startSandboxed(id: string, name: string, files: Record<str
       const tag = String(block.tag);
       host.blocks.add({
         tag,
+        name: block.name == null ? undefined : String(block.name),
+        template: block.template == null ? undefined : String(block.template),
         // each block is a box; its content goes in with `load`
         init: (element: HTMLElement, content: string, ctx: MountContext) => boxMount("block", tag, { content })(element, ctx) as any,
         toMarkdownAsync: (element: HTMLElement) => (element as any).__lumpyFlush?.(),

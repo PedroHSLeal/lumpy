@@ -111,6 +111,10 @@ function helpers(page) {
       await page.mouse.click(p.x, p.y, { button });
       await page.waitForTimeout(pause);
     },
+    async clickStart(loc) {
+      await h.clickEnd(loc);
+      await page.keyboard.press("Home"); await page.waitForTimeout(200);
+    },
     async clickEnd(loc) {
       await loc.waitFor({ state: "visible" });
       const p = await loc.evaluate(el => {
@@ -125,11 +129,11 @@ function helpers(page) {
     async type(text, delay = 70) { await page.keyboard.type(text, { delay }); },
     async press(key) { await page.keyboard.press(key); await page.waitForTimeout(120); },
     btn: (name) => page.locator("button", { hasText: name }).first(),
-    tree: (name) => page.locator("#workspace-tab").getByText(name, { exact: true }).first(),
+    tree: (name) => page.locator(".tree").getByText(name, { exact: true }).first(),
     async openVault() {
       await h.caption("Clique em “Workspace” e escolha uma pasta do seu computador");
       await h.click(h.btn("Workspace"), { pause: 400 });
-      await page.waitForSelector("#workspace-tab");
+      await page.waitForSelector(".tree");
       await page.waitForTimeout(700);
     },
   };

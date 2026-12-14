@@ -21,6 +21,18 @@ O editor converte a sintaxe de markdown em formatação enquanto você digita. D
 
 Também há substituições tipográficas automáticas: aspas viram aspas curvas, `...` vira `…` e `--` vira travessão.
 
+## Menu de barra (`/`)
+
+![O menu de barra: inserir, transformar e blocos de extensões](gifs/08-menu-de-barra.gif)
+
+Digite `/` no **começo de uma palavra** (no início da linha ou depois de um espaço) e um menu abre embaixo do cursor com:
+
+- **Inserir bloco**: texto, títulos 1 a 6, listas, citação, bloco de código, linha horizontal. O bloco novo entra embaixo do bloco atual; numa linha vazia, entra no lugar dela.
+- **Blocos de extensões**: os blocos HTML que as extensões carregadas registram.
+- **Transformar este bloco em**: muda o tipo do bloco onde está o cursor (não aparece numa linha vazia, onde inserir já faz isso).
+
+O que você digita depois da `/` filtra a lista, sem ligar para acentos nem maiúsculas (`/tit 2`, `/h2`, `/cita`). **↑ ↓** escolhem, **Enter** ou **Tab** executam, **Esc** fecha. O texto `/…` some quando um comando roda.
+
 ## Barra do topo
 
 A barra acima da nota tem botões de **H1 a H6** e de **lista numerada / com marcadores**. Para transformar uma linha em título, selecione a linha e clique no nível desejado.

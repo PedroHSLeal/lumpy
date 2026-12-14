@@ -8,6 +8,7 @@ import { topbarBuiltin } from "./topbar";
 import { openNotesBuiltin } from "./open-notes";
 import { fileTreeBuiltin } from "./file-tree";
 import { noteHeaderBuiltin, toolbarBuiltin, markdownViewBuiltin, codeViewBuiltin } from "./note-views";
+import { slashMenuBuiltin } from "./slash-menu";
 import { welcomeBuiltin, firstStepsBuiltin } from "./welcome";
 import { tourBuiltin } from "./tour";
 import { managerBuiltin } from "./manager";
@@ -19,6 +20,7 @@ export const BUILTINS: Builtin[] = [
   openNotesBuiltin,
   fileTreeBuiltin,
   toolbarBuiltin,
+  slashMenuBuiltin,
   noteHeaderBuiltin,
   markdownViewBuiltin,
   codeViewBuiltin,

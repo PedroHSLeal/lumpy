@@ -472,6 +472,10 @@ export const fileViews = {
 
 export type BlockDefinition = {
   tag: string,
+  /** The block's name in the "/" menu (the tag when missing). */
+  name?: string,
+  /** The content a block inserted from the "/" menu starts with. */
+  template?: string,
   init: (element: HTMLElement, content: string, ctx: MountContext) => MaybeCleanup,
   toMarkdown?: (container: HTMLElement, element: HTMLElement) => unknown,
   /** Sandboxed blocks: the final flush, asked of the box before saving (it answers or the pushed markdown stays). */

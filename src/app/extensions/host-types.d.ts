@@ -97,6 +97,10 @@ declare namespace Lumpy {
     blocks: {
       add(block: {
         tag: string,
+        /** Its name in the editor's "/" menu (the tag when missing). */
+        name?: string,
+        /** The content a block inserted from the "/" menu starts with. */
+        template?: string,
         init(element: HTMLElement, content: string, ctx: MountContext): MaybeCleanup,
         toMarkdown?(container: HTMLElement, element: HTMLElement): string | null | undefined,
         toHtml?(...args: any[]): unknown,

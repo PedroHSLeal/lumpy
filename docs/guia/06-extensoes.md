@@ -56,7 +56,7 @@ O editor de código completa o host inteiro: digite `host.` e veja.
 | `styles.add(css)` | CSS que vence o do app sem `!important`. |
 | `tokens.set({ "--ink": "…" })` | Muda os tokens de design (cores, fontes, medidas). Valores inválidos e `url()` são recusados. |
 | `fileViews.add("csv", mount)` | Abre um tipo de arquivo no seu editor em vez do editor de código. |
-| `blocks.add({ tag, init, toMarkdown })` | Um bloco HTML dentro da nota (veja abaixo). |
+| `blocks.add({ tag, name, template, init, toMarkdown })` | Um bloco HTML dentro da nota (veja abaixo). |
 | `editor.add({ nodes, marks, inputRules, keymap, plugins, … })` | Muda o editor de markdown. `editor.lib` traz o ProseMirror. |
 | `workspace` | `tree()`, `read`, `write`, `create`, `createFolder`, `rename`, `delete`, com caminhos relativos à pasta. |
 | `editor` | `getNotePath()`, `getMarkdown()`, `setMarkdown(texto)`, `saveNote()` da nota aberta. |
@@ -91,6 +91,12 @@ E a nota usa a tag assim, **com a abertura e o fechamento em linhas próprias e 
 <cartao-aviso>
 Este cartão foi desenhado por uma extensão do próprio vault.
 </cartao-aviso>
+```
+
+O bloco também aparece no [menu de barra](03-escrever.md#menu-de-barra-) do editor (digite `/`). Para o menu, `name` dá o nome que aparece na lista (sem ele, aparece a tag) e `template` o conteúdo com que um bloco novo começa:
+
+```js
+host.blocks.add({ tag: "cartao-aviso", name: "Cartão de aviso", template: "Escreva o aviso aqui.", init, toMarkdown });
 ```
 
 Um bloco cuja extensão falta, quebrou ou está desligada mostra o motivo e o texto original, e **é salvo exatamente como estava no arquivo**.

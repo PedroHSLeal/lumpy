@@ -102,6 +102,9 @@ export default function (host) {
       // nothing editable here, so saving writes `content` back unchanged; with editable state, call ctx.setMarkdown(newContent)
     },
     toMarkdown: () => null, // null/undefined = keep the original text
+    // optional: how the block shows in the editor's "/" menu (name; the tag when missing) and what a new one starts with
+    name: "Progresso das tarefas",
+    template: "[ ] primeira tarefa",
   });
 }
 ```
