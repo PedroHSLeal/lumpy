@@ -895,6 +895,39 @@
 
   & strong { font-weight: 700; }
 
+  // images, videos and audio (media.ts): ![alt](arquivo)
+  & .media img,
+  & .media video {
+    display: block;
+    max-width: 100%;
+    max-height: 70vh;
+    margin: 6px 0;
+    border: 1px solid var(--ink);
+  }
+
+  & .media audio {
+    display: block;
+    width: min(100%, 420px);
+    margin: 6px 0;
+  }
+
+  & .media.ProseMirror-selectednode > * {
+    outline: 2px solid var(--stamp);
+    outline-offset: 2px;
+  }
+
+  & .media-missing {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 8px;
+    border: 1px dashed var(--label);
+    font-family: var(--font-value);
+    font-size: 13px;
+    color: var(--label);
+    vertical-align: middle;
+  }
+
   & hr {
     margin: 24px 0;
     border: 0;

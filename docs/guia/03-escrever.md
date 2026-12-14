@@ -39,6 +39,12 @@ A barra acima da nota tem botões de **H1 a H6** e de **lista numerada / com mar
 
 ## O que o editor entende de markdown
 
-Ao abrir um `.md`, o app exibe já formatados: títulos, parágrafos, **negrito**, *itálico*, ~~riscado~~, links, imagens, citações (inclusive aninhadas), listas numeradas e com marcadores (inclusive aninhadas), blocos de código com realce de sintaxe (Shiki), linhas horizontais, tabelas e [blocos HTML de extensões](06-extensoes.md).
+Ao abrir um `.md`, o app exibe já formatados: títulos, parágrafos, **negrito**, *itálico*, ~~riscado~~, links, imagens, vídeos e áudios, citações (inclusive aninhadas), listas numeradas e com marcadores (inclusive aninhadas), blocos de código com realce de sintaxe (Shiki), linhas horizontais, tabelas e [blocos HTML de extensões](06-extensoes.md).
+
+## Imagens, vídeos e áudios
+
+`![descrição](arquivo)` mostra um arquivo do vault na nota. A extensão do arquivo decide como: `.png`, `.jpg`, `.gif`, `.webp`, `.svg`… viram imagem; `.mp4`, `.webm`, `.mov`, `.ogv` viram vídeo com controles; `.mp3`, `.wav`, `.ogg`, `.m4a`, `.flac` viram áudio.
+
+O caminho é relativo à pasta da nota (`fotos/praia.png`, `../midia/clipe.mp4`) ou à raiz do vault quando começa com `/` (`/midia/clipe.mp4`). Se o arquivo não estiver ali, o app procura na raiz do vault e depois um arquivo com o mesmo nome em qualquer pasta (se só houver um). Um endereço (`https://…`) é usado como está. Se o arquivo não existir, a nota mostra o caminho num quadro tracejado; ao salvar, a referência continua como estava.
 
 Código inline (`` `assim` ``) ainda não é suportado: veja as [limitações](limitacoes.md).

@@ -28,6 +28,7 @@ import { editorChanged, editorRegistrations, reportFailure, type EditorRegistrat
 import { notes } from "../stores/notes";
 import { workspace } from "../stores/workspace";
 import { flushBlocks, htmlBlockSpec, nodeViews } from "./blocks";
+import { audioSpec, mediaViews, videoSpec } from "./media";
 import { baseFromMarkdown, baseToMarkdown, createMarkdown, fromPmMark, fromPmNode, toPmMark, toPmNode } from "./markdown";
 
 editorLib.value = {
@@ -45,7 +46,7 @@ const resolve = <T,>(value: T | ((schema: Schema) => T) | undefined, schema: Sch
   typeof value == "function" ? (value as (schema: Schema) => T)(schema) : value;
 
 function compose(registrations: (EditorRegistration & { owner?: string })[]): Composition {
-  const nodes: Record<string, any> = { ...(specification.nodes as Record<string, any>), html_block: htmlBlockSpec };
+  const nodes: Record<string, any> = { ...(specification.nodes as Record<string, any>), html_block: htmlBlockSpec, video: videoSpec, audio: audioSpec };
   const marks: Record<string, any> = { ...(specification.marks as Record<string, any>) };
   for (const r of registrations) { Object.assign(nodes, r.nodes); Object.assign(marks, r.marks); }
   const schema = new Schema({ nodes, marks });
@@ -123,12 +124,15 @@ export async function mountEditor(container: HTMLElement, path: string): Promise
     states.set(path, state);
   }
   if (!container.isConnected) return () => { };
+  // the media views read the note's path when they draw: a rename changes `entry.path`
+  const entry = { view: null as unknown as EditorView, path };
   const view: EditorView = new EditorView(container, {
     state,
-    nodeViews: nodeViews() as any,
+    nodeViews: allNodeViews(() => entry.path),
     dispatchTransaction: dispatchFor(path),
   });
-  current = { view, path };
+  entry.view = view;
+  current = entry;
   notes.setBridge(bridge);
   editorStateChanged.emit("change", view.state);
   return () => {
@@ -137,6 +141,9 @@ export async function mountEditor(container: HTMLElement, path: string): Promise
     view.destroy();
   };
 }
+
+/** HTML blocks, and the images/videos/audio of the note at `notePath()` */
+const allNodeViews = (notePath: () => string) => ({ ...nodeViews(), ...mediaViews(notePath) }) as any;
 
 export function activeEditor() { return current; }
 
@@ -205,7 +212,8 @@ async function rebuild() {
     const state = await createState(markdown, selection);
     states.set(path, state);
     if (current?.path == path) {
-      current.view.setProps({ state, nodeViews: nodeViews() as any });
+      const entry = current;
+      current.view.setProps({ state, nodeViews: allNodeViews(() => entry.path) });
       editorStateChanged.emit("change", state);
     }
   }

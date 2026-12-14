@@ -13,6 +13,7 @@ import type { Node, NodeType, Schema } from "prosemirror-model";
 
 import { plainText } from "@/services/prosemirror/plugins/shiki-code-block";
 import { parseBlock, serializeBlock } from "./blocks";
+import { mediaType } from "./media";
 
 export type FromMarkdownHandlers = Record<string, (node: any, parent: any, state: any) => any>;
 export type ToMarkdownHandlers = { nodes?: Record<string, any>, marks?: Record<string, any> };
@@ -24,7 +25,8 @@ export function baseFromMarkdown(schema: Schema): FromMarkdownHandlers {
     heading: toPmNode(n.heading, (node: any) => ({ level: node.depth })),
     paragraph: toPmNode(n.paragraph),
     break: toPmNode(n.hard_break),
-    image: toPmNode(n.image, ({ url, alt, title }: any) => ({ src: url, title, alt })),
+    // `![](src)`: an image, or a video/audio node by the file's extension (see media.ts)
+    image: (node: any) => mediaType(schema, node.url).create({ src: node.url, title: node.title, alt: node.alt }),
     blockquote: toPmNode(n.blockquote),
     list(node: any, _: any, state: any) {
       const children = state.all(node);
@@ -36,7 +38,7 @@ export function baseFromMarkdown(schema: Schema): FromMarkdownHandlers {
     thematicBreak: toPmNode(n.horizontal_rule),
     imageReference: (node: any, _: any, state: any) => {
       const ref = state.definitionById.get(node.identifier.toUpperCase());
-      return ref ? n.image.create({ src: ref.url, title: ref.title }) : n.paragraph.create();
+      return ref ? mediaType(schema, ref.url).create({ src: ref.url, title: ref.title, alt: node.alt }) : n.paragraph.create();
     },
     footnoteReference: (node: any, _: any, state: any) => {
       const ref = state.footnoteById.get(node.identifier.toUpperCase());
@@ -63,6 +65,9 @@ export function baseFromMarkdown(schema: Schema): FromMarkdownHandlers {
   };
 }
 
+/** image, video and audio are all written as `![alt](src "title")` */
+const media = fromPmNode("image", (node: Node) => ({ url: node.attrs.src, title: node.attrs.title, alt: node.attrs.alt }));
+
 export function baseToMarkdown(): Required<ToMarkdownHandlers> {
   return {
     nodes: {
@@ -80,7 +85,9 @@ export function baseToMarkdown(): Required<ToMarkdownHandlers> {
       ordered_list: fromPmNode("list", (node: Node) => ({ ordered: true, start: node.attrs.order })),
       bullet_list: fromPmNode("list", () => ({ ordered: false })),
       table: fromPmNode("table"),
-      image: fromPmNode("image", (node: Node) => ({ url: node.attrs.src, title: node.attrs.title, alt: node.attrs.alt })),
+      image: media,
+      video: media,
+      audio: media,
       html_block: fromPmNode("html", (node: Node) => ({ value: serializeBlock(node) })),
     },
     marks: {

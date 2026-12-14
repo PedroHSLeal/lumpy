@@ -61,7 +61,9 @@ const stubPicker = (files) => {
       let dir = root;
       for (const d of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(d, { create: true });
       const fh = await dir.getFileHandle(parts.at(-1), { create: true });
-      const w = await fh.createWritable(); await w.write(content); await w.close();
+      // a binary file is seeded as { base64 }
+      const data = typeof content == "string" ? content : Uint8Array.from(atob(content.base64), c => c.charCodeAt(0));
+      const w = await fh.createWritable(); await w.write(data); await w.close();
     }
     window.__vault = root;
     return root;
@@ -99,7 +101,7 @@ export function useApp() {
   after(async () => { await browser?.close(); await server?.close(); });
 
   return {
-    /** Fresh page on the Welcome screen. `vault` seeds the folder the picker returns; `viewport` sizes the page (mobile mode is ≤ 560px wide). */
+    /** Fresh page on the Welcome screen. `vault` seeds the folder the picker returns (a value is the text, or `{ base64 }` for a binary file); `viewport` sizes the page (mobile mode is ≤ 560px wide). */
     async open({ vault = DEFAULT_VAULT, viewport = { width: 1200, height: 800 }, decided = true } = {}) {
       vault = decided ? withDecisions(vault) : vault;
       const ctx = await browser.newContext({ viewport });
